@@ -5,6 +5,12 @@ import { createClient } from "@/lib/supabase/server";
 import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
 import { estDirection, lireSession, LIBELLES_ROLES } from "@/lib/membre";
 import { motDePasseProvisoire } from "@/lib/mot-de-passe";
+import {
+  codeProvisoire,
+  emailPompiste,
+  identifiantPompiste,
+  motDePassePompiste,
+} from "@/lib/pompiste";
 import type { RoleMembre } from "@/lib/types";
 
 export type EtatEquipe = {
@@ -12,11 +18,14 @@ export type EtatEquipe = {
   ok?: string;
   // Affiché UNE fois à la direction, jamais enregistré en clair.
   identifiants?: { nom: string; email: string; motDePasse: string };
+  // Pompiste : code entreprise + matricule + code provisoire à 6 chiffres.
+  pompiste?: { nom: string; entreprise: string; matricule: string; code: string };
 };
 
-// Rôles que la direction ajoute depuis cet écran. Les pompistes auront
-// leur connexion par matricule et code (prompt 4), ajoutée plus tard.
+// Rôles que la direction ajoute depuis cet écran. Le pompiste (vendeur)
+// n'a pas d'e-mail : il se connecte par matricule et code à 6 chiffres.
 const ROLES_AJOUTABLES: readonly RoleMembre[] = [
+  "vendeur",
   "comptable",
   "agent_comptable",
   "directeur_financier",
@@ -52,19 +61,27 @@ export async function ajouterMembre(_etat: EtatEquipe, formData: FormData): Prom
   const stationsSuivies = formData.getAll("stations_suivies").map(String).filter(Boolean);
 
   if (!ROLES_AJOUTABLES.includes(role)) return { erreur: "Choisissez un rôle." };
-  if (!nomComplet || !matricule || !email) {
-    return { erreur: "Nom, matricule et e-mail sont obligatoires." };
+  const pompiste = role === "vendeur";
+  if (!nomComplet || !matricule || (!pompiste && !email)) {
+    return { erreur: pompiste ? "Nom et matricule sont obligatoires." : "Nom, matricule et e-mail sont obligatoires." };
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erreur: "Adresse e-mail invalide." };
+  if (!pompiste && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erreur: "Adresse e-mail invalide." };
   if (!/^[A-Z0-9-]{2,20}$/.test(matricule)) {
     return { erreur: "Matricule : 2 à 20 lettres, chiffres ou tirets (ex. CPT002)." };
   }
   if (telephone && !/^\+?[0-9 ]{6,20}$/.test(telephone)) {
     return { erreur: "Téléphone : chiffres et espaces, avec + au début (ex. +243 81 234 5678)." };
   }
-  if (role === "chef_site" && !station) return { erreur: "Choisissez la station du chef de site." };
+  const terrain = role === "chef_site" || pompiste;
+  if (terrain && !station) return { erreur: "Choisissez la station." };
 
   const supabase = await createClient();
+  const { data: entreprise } = await supabase
+    .from("entreprises")
+    .select("code_connexion")
+    .eq("id", moi.entreprise_id)
+    .single();
+  if (!entreprise) return { erreur: "Entreprise introuvable." };
 
   // Le matricule est unique dans l'entreprise : on le vérifie avant de
   // créer un compte, pour ne pas avoir à le retirer ensuite.
@@ -78,9 +95,10 @@ export async function ajouterMembre(_etat: EtatEquipe, formData: FormData): Prom
 
   // 1. Le compte de connexion (seul le serveur peut le créer).
   const admin = createAdminClient();
-  const motDePasse = motDePasseProvisoire();
+  const code = pompiste ? codeProvisoire() : "";
+  const motDePasse = pompiste ? motDePassePompiste(entreprise.code_connexion, code) : motDePasseProvisoire();
   const { data: cree, error: erreurCompte } = await admin.auth.admin.createUser({
-    email,
+    email: pompiste ? emailPompiste(entreprise.code_connexion, matricule) : email,
     password: motDePasse,
     email_confirm: true,
     app_metadata: { mot_de_passe_provisoire: true },
@@ -89,7 +107,11 @@ export async function ajouterMembre(_etat: EtatEquipe, formData: FormData): Prom
   if (erreurCompte || !cree.user) {
     const existe = erreurCompte?.code === "email_exists" || erreurCompte?.status === 422;
     return {
-      erreur: existe ? "Un compte existe déjà avec cet e-mail." : "Le compte n'a pas pu être créé.",
+      erreur: existe
+        ? pompiste
+          ? `Un compte existe déjà pour le matricule ${matricule}.`
+          : "Un compte existe déjà avec cet e-mail."
+        : "Le compte n'a pas pu être créé.",
     };
   }
 
@@ -103,7 +125,7 @@ export async function ajouterMembre(_etat: EtatEquipe, formData: FormData): Prom
       matricule,
       nom_complet: nomComplet,
       telephone: telephone || null,
-      station_id: role === "chef_site" ? station : null,
+      station_id: terrain ? station : null,
     })
     .select("id")
     .single();
@@ -126,10 +148,11 @@ export async function ajouterMembre(_etat: EtatEquipe, formData: FormData): Prom
   }
 
   revalidatePath("/equipe");
-  return {
-    ok: `${nomComplet} ajouté(e) comme ${LIBELLES_ROLES[role].toLowerCase()}.${avertissement}`,
-    identifiants: { nom: nomComplet, email, motDePasse },
-  };
+  const ok = `${nomComplet} ajouté(e) comme ${LIBELLES_ROLES[role].toLowerCase()}.${avertissement}`;
+  if (pompiste) {
+    return { ok, pompiste: { nom: nomComplet, entreprise: entreprise.code_connexion, matricule, code } };
+  }
+  return { ok, identifiants: { nom: nomComplet, email, motDePasse } };
 }
 
 export async function affecterStation(_etat: EtatEquipe, formData: FormData): Promise<EtatEquipe> {
@@ -188,4 +211,56 @@ export async function changerActif(_etat: EtatEquipe, formData: FormData): Promi
   if (!count) return { erreur: "Membre introuvable." };
   revalidatePath("/equipe");
   return { ok: actif ? "Membre réactivé." : "Membre désactivé : il ne peut plus rien voir." };
+}
+
+// Nouveau code provisoire pour un pompiste qui l'a oublié (ou bloqué).
+export async function nouveauCode(_etat: EtatEquipe, formData: FormData): Promise<EtatEquipe> {
+  const moi = await direction();
+  if (!moi) return { erreur: "Accès réservé à la direction." };
+  if (!cleSecreteConfiguree()) return { erreur: "Le serveur n'est pas configuré (clé secrète absente)." };
+
+  // Lu au nom de la direction : la RLS ne rend que les membres de son entreprise.
+  const supabase = await createClient();
+  const [{ data: membre }, { data: entreprise }] = await Promise.all([
+    supabase.from("membres").select("user_id, nom_complet, matricule, role").eq("id", texte(formData, "id")).maybeSingle(),
+    supabase.from("entreprises").select("code_connexion").eq("id", moi.entreprise_id).single(),
+  ]);
+  if (!membre || membre.role !== "vendeur" || !entreprise) return { erreur: "Pompiste introuvable." };
+
+  const admin = createAdminClient();
+  const code = codeProvisoire();
+  const { error } = await admin.auth.admin.updateUserById(membre.user_id, {
+    password: motDePassePompiste(entreprise.code_connexion, code),
+    app_metadata: { mot_de_passe_provisoire: true },
+  });
+  if (error) return { erreur: "Le code n'a pas pu être changé." };
+  // Lève un éventuel blocage après des essais ratés.
+  await admin.rpc("noter_connexion", {
+    p_identifiant: identifiantPompiste(entreprise.code_connexion, membre.matricule),
+    p_reussie: true,
+  });
+
+  return {
+    ok: "Nouveau code créé.",
+    pompiste: {
+      nom: membre.nom_complet,
+      entreprise: entreprise.code_connexion,
+      matricule: membre.matricule,
+      code,
+    },
+  };
+}
+
+export async function changerStation(_etat: EtatEquipe, formData: FormData): Promise<EtatEquipe> {
+  const moi = await direction();
+  if (!moi) return { erreur: "Accès réservé à la direction." };
+  const supabase = await createClient();
+  const { error, count } = await supabase
+    .from("membres")
+    .update({ station_id: texte(formData, "station_id") }, { count: "exact" })
+    .eq("id", texte(formData, "id"))
+    .in("role", ["vendeur", "chef_site"]);
+  if (error || !count) return { erreur: "La station n'a pas pu être changée." };
+  revalidatePath("/equipe");
+  return { ok: "Station changée." };
 }

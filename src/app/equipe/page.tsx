@@ -3,7 +3,7 @@ import { exigerRole, LIBELLES_ROLES, liensNavigation } from "@/lib/membre";
 import { createClient } from "@/lib/supabase/server";
 import { ROLES_DIRECTION, type Membre, type RoleMembre } from "@/lib/types";
 import { EnTete } from "@/components/tableau";
-import { BoutonActif, FormulaireMembre, StationsAgent } from "./formulaires";
+import { ActionsTerrain, BoutonActif, FormulaireMembre, StationsAgent } from "./formulaires";
 
 export const metadata: Metadata = { title: "Équipe" };
 
@@ -20,11 +20,13 @@ export default async function Equipe() {
   const { membre: moi } = await exigerRole(ROLES_DIRECTION, "/equipe");
   const supabase = await createClient();
 
-  const [membres, stations, suivies] = await Promise.all([
+  const [membres, stations, suivies, entreprise] = await Promise.all([
     supabase.from("membres").select("*").order("nom_complet"),
     supabase.from("stations").select("id, nom").order("nom"),
     supabase.from("stations_suivies").select("id, membre_id, station_id"),
+    supabase.from("entreprises").select("code_connexion").eq("id", moi.entreprise_id).single(),
   ]);
+  const code = entreprise.data?.code_connexion;
   const erreur = membres.error || stations.error || suivies.error;
   const listeStations = stations.data ?? [];
   const nomStation = new Map(listeStations.map((s) => [s.id, s.nom]));
@@ -37,12 +39,24 @@ export default async function Equipe() {
         liens={liensNavigation(moi, "/equipe")}
       />
 
+      {code && (
+        <section className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
+          <h2 className="font-semibold">Connexion des pompistes</h2>
+          <p className="mt-1 text-slate-600">
+            Code entreprise : <span className="font-mono text-base font-bold tracking-widest">{code}</span>
+          </p>
+          <p className="mt-1 text-slate-600">
+            Lien à ouvrir sur le téléphone de la station :{" "}
+            <span className="font-mono break-all">/connexion?entreprise={code}</span>
+          </p>
+        </section>
+      )}
+
       {erreur ? (
         <p className="text-sm text-ecart">L&apos;équipe n&apos;a pas pu être chargée.</p>
       ) : (
         GROUPES.map((g) => {
           const liste = (membres.data ?? []).filter((m) => g.roles.includes(m.role));
-          if (liste.length === 0 && g.roles[0] === "vendeur") return null;
           return (
             <section key={g.titre} className="rounded-xl border border-slate-200 bg-white p-4">
               <h2 className="mb-1 font-semibold">
@@ -110,6 +124,9 @@ function LigneMembre({
         </div>
         {!moi && <BoutonActif id={m.id} nom={m.nom_complet} actif={m.actif} />}
       </div>
+      {(m.role === "vendeur" || m.role === "chef_site") && m.actif && (
+        <ActionsTerrain id={m.id} pompiste={m.role === "vendeur"} stationId={m.station_id} stations={stations} />
+      )}
       {m.role === "agent_comptable" && m.actif && (
         <StationsAgent membreId={m.id} suivies={suivies} stations={stations} />
       )}

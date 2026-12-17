@@ -95,6 +95,28 @@ export type Database = {
           },
         ]
       }
+      connexions_echouees: {
+        Row: {
+          bloque_jusqua: string | null
+          echecs: number
+          identifiant: string
+          maj: string
+        }
+        ComputedFields: never
+        Insert: {
+          bloque_jusqua?: string | null
+          echecs?: number
+          identifiant: string
+          maj?: string
+        }
+        Update: {
+          bloque_jusqua?: string | null
+          echecs?: number
+          identifiant?: string
+          maj?: string
+        }
+        Relationships: []
+      }
       corrections: {
         Row: {
           ancienne_valeur: NonNullable<Json>
@@ -317,6 +339,7 @@ export type Database = {
       }
       entreprises: {
         Row: {
+          code_connexion: string
           cree_le: string
           devise: string
           fuseau: string
@@ -327,6 +350,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          code_connexion?: string
           cree_le?: string
           devise?: string
           fuseau?: string
@@ -336,6 +360,7 @@ export type Database = {
           seuil_cuve_pct?: number
         }
         Update: {
+          code_connexion?: string
           cree_le?: string
           devise?: string
           fuseau?: string
@@ -1372,6 +1397,7 @@ export type Database = {
       }
     }
     Functions: {
+      connexion_autorisee: { Args: { p_identifiant: string }; Returns: boolean }
       inscrire_entreprise: {
         Args: {
           p_dg_matricule: string
@@ -1382,6 +1408,10 @@ export type Database = {
           p_operateur: string
         }
         Returns: string
+      }
+      noter_connexion: {
+        Args: { p_identifiant: string; p_reussie: boolean }
+        Returns: undefined
       }
       reserver_rapport: {
         Args: { p_date: string; p_entreprise: string }

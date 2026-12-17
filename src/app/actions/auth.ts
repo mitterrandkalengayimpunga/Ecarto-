@@ -2,6 +2,15 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
+import {
+  emailPompiste,
+  FORMAT_CODE_ENTREPRISE,
+  FORMAT_CODE_PERSONNEL,
+  FORMAT_MATRICULE,
+  identifiantPompiste,
+  motDePassePompiste,
+} from "@/lib/pompiste";
 
 export type EtatConnexion = { erreur?: string };
 
@@ -25,6 +34,41 @@ export async function seConnecter(
   if (error) return { erreur: "Identifiants incorrects." };
 
   redirect(cheminSur(formData.get("suite")));
+}
+
+// Connexion d'un pompiste : code entreprise + matricule + code à 6 chiffres.
+// Après 5 échecs, l'identifiant est bloqué 15 minutes (24 h après 10).
+export async function seConnecterPompiste(
+  _etat: EtatConnexion,
+  formData: FormData,
+): Promise<EtatConnexion> {
+  const entreprise = String(formData.get("entreprise") ?? "").trim().toUpperCase();
+  const matricule = String(formData.get("matricule") ?? "").trim().toUpperCase();
+  const code = String(formData.get("code") ?? "").trim();
+  if (!FORMAT_CODE_ENTREPRISE.test(entreprise)) return { erreur: "Code entreprise : 6 caractères." };
+  if (!FORMAT_MATRICULE.test(matricule)) return { erreur: "Matricule invalide." };
+  if (!FORMAT_CODE_PERSONNEL.test(code)) return { erreur: "Le code personnel a 6 chiffres." };
+  if (!cleSecreteConfiguree()) return { erreur: "Connexion des pompistes indisponible : serveur non configuré." };
+
+  const admin = createAdminClient();
+  const identifiant = identifiantPompiste(entreprise, matricule);
+  const { data: autorisee, error: erreurVerrou } = await admin.rpc("connexion_autorisee", {
+    p_identifiant: identifiant,
+  });
+  if (erreurVerrou) return { erreur: "Connexion impossible pour l'instant. Réessayez." };
+  if (!autorisee) {
+    return { erreur: "Trop d'essais. Réessayez plus tard ou demandez un nouveau code à la direction." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({
+    email: emailPompiste(entreprise, matricule),
+    password: motDePassePompiste(entreprise, code),
+  });
+  await admin.rpc("noter_connexion", { p_identifiant: identifiant, p_reussie: !error });
+  if (error) return { erreur: "Matricule ou code incorrect." };
+
+  redirect("/mon-service");
 }
 
 export async function seDeconnecter() {

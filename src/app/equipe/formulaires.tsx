@@ -5,6 +5,8 @@ import {
   affecterStation,
   ajouterMembre,
   changerActif,
+  changerStation,
+  nouveauCode,
   retirerStation,
   type EtatEquipe,
 } from "@/app/equipe/actions";
@@ -46,6 +48,11 @@ function Champ({
 }
 
 const ROLES = [
+  {
+    valeur: "vendeur",
+    libelle: "Pompiste",
+    aide: "Se connecte avec son matricule et un code à 6 chiffres, sans e-mail.",
+  },
   { valeur: "comptable", libelle: "Comptable général", aide: "Voit toutes les stations, en temps réel." },
   {
     valeur: "agent_comptable",
@@ -59,12 +66,14 @@ const ROLES = [
 
 export function FormulaireMembre({ stations }: { stations: StationCourte[] }) {
   const [etat, action, enCours] = useActionState(ajouterMembre, {});
-  const [role, setRole] = useState<string>("agent_comptable");
+  const [role, setRole] = useState<string>("vendeur");
+  const pompiste = role === "vendeur";
   const aide = ROLES.find((r) => r.valeur === role)?.aide;
 
   return (
     <div className="flex flex-col gap-4">
       {etat.identifiants && <Identifiants {...etat.identifiants} />}
+      {etat.pompiste && <IdentifiantsPompiste {...etat.pompiste} />}
       <form action={action} className="flex flex-col gap-3">
         <h2 className="font-semibold">Ajouter un membre</h2>
         <label className="flex flex-col gap-1 text-sm font-medium">
@@ -90,21 +99,23 @@ export function FormulaireMembre({ stations }: { stations: StationCourte[] }) {
             libelle="Matricule"
             name="matricule"
             required
-            placeholder="CPT002"
+            placeholder={pompiste ? "V012" : "CPT002"}
             autoCapitalize="characters"
           />
           <Champ libelle="Téléphone (WhatsApp)" name="telephone" type="tel" placeholder="+243 81 234 5678" />
         </div>
-        <Champ
-          libelle="E-mail de connexion"
-          name="email"
-          type="email"
-          required
-          autoComplete="off"
-          aide="Un mot de passe provisoire sera créé, à changer à la première connexion."
-        />
+        {!pompiste && (
+          <Champ
+            libelle="E-mail de connexion"
+            name="email"
+            type="email"
+            required
+            autoComplete="off"
+            aide="Un mot de passe provisoire sera créé, à changer à la première connexion."
+          />
+        )}
 
-        {role === "chef_site" && (
+        {(role === "chef_site" || pompiste) && (
           <label className="flex flex-col gap-1 text-sm font-medium">
             Station
             <select name="station" required className={champ} defaultValue="">
@@ -156,6 +167,88 @@ function Identifiants({ nom, email, motDePasse }: NonNullable<EtatEquipe["identi
         Ce mot de passe ne sera plus affiché. Il devra être changé à la première connexion.
       </p>
     </section>
+  );
+}
+
+export function IdentifiantsPompiste({
+  nom,
+  entreprise,
+  matricule,
+  code,
+}: NonNullable<EtatEquipe["pompiste"]>) {
+  const lien = `${typeof window === "undefined" ? "" : window.location.origin}/connexion?entreprise=${entreprise}`;
+  return (
+    <section role="status" className="rounded-xl border border-juste bg-green-50 p-4">
+      <p className="font-semibold text-juste">Identifiants de {nom}</p>
+      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+        <dt className="text-slate-500">Lien</dt>
+        <dd className="font-mono break-all">{lien}</dd>
+        <dt className="text-slate-500">Code entreprise</dt>
+        <dd className="font-mono">{entreprise}</dd>
+        <dt className="text-slate-500">Matricule</dt>
+        <dd className="font-mono">{matricule}</dd>
+        <dt className="text-slate-500">Code provisoire</dt>
+        <dd className="font-mono text-lg font-bold tracking-widest">{code}</dd>
+      </dl>
+      <p className="mt-3 text-xs text-slate-600">
+        Ce code ne sera plus affiché. Le pompiste choisira son propre code à la première connexion.
+      </p>
+    </section>
+  );
+}
+
+// Actions sur un pompiste ou un chef de site : changer de station, nouveau code.
+export function ActionsTerrain({
+  id,
+  pompiste,
+  stationId,
+  stations,
+}: {
+  id: string;
+  pompiste: boolean;
+  stationId: string | null;
+  stations: StationCourte[];
+}) {
+  const [etatStation, changer, changeEnCours] = useActionState(changerStation, {});
+  const [etatCode, demanderCode, codeEnCours] = useActionState(nouveauCode, {});
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-3">
+        <form action={changer} className="flex items-center gap-2">
+          <input type="hidden" name="id" value={id} />
+          <select
+            name="station_id"
+            defaultValue={stationId ?? ""}
+            aria-label="Station"
+            className={`${champ} py-1 text-sm`}
+          >
+            {stations.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nom}
+              </option>
+            ))}
+          </select>
+          <button type="submit" disabled={changeEnCours} className="text-sm underline disabled:opacity-60">
+            Changer de station
+          </button>
+        </form>
+        {pompiste && (
+          <form
+            action={demanderCode}
+            onSubmit={(e) => {
+              if (!confirm("Créer un nouveau code ? L'ancien ne marchera plus.")) e.preventDefault();
+            }}
+          >
+            <input type="hidden" name="id" value={id} />
+            <button type="submit" disabled={codeEnCours} className="text-sm underline disabled:opacity-60">
+              Nouveau code
+            </button>
+          </form>
+        )}
+      </div>
+      <Message etat={etatStation} />
+      {etatCode.pompiste ? <IdentifiantsPompiste {...etatCode.pompiste} /> : <Message etat={etatCode} />}
+    </div>
   );
 }
 

@@ -5,20 +5,23 @@ import { changerMotDePasse, type EtatMotDePasse } from "@/app/mot-de-passe/actio
 
 const champ = "rounded-lg border border-slate-300 bg-white px-3 py-3 text-base";
 
-export function FormulaireMotDePasse() {
+export function FormulaireMotDePasse({ pompiste = false }: { pompiste?: boolean }) {
   const [etat, action, enCours] = useActionState<EtatMotDePasse, FormData>(
     changerMotDePasse,
     {},
   );
+  const attributs = pompiste
+    ? { inputMode: "numeric" as const, pattern: "[0-9]{6}", maxLength: 6, minLength: 6 }
+    : { minLength: 10 };
   return (
     <form action={action} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1 text-sm font-medium">
-        Nouveau mot de passe
-        <input name="nouveau" type="password" autoComplete="new-password" minLength={10} required className={champ} />
+        {pompiste ? "Nouveau code (6 chiffres)" : "Nouveau mot de passe"}
+        <input name="nouveau" type="password" autoComplete="new-password" required className={champ} {...attributs} />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
         Encore une fois
-        <input name="confirmation" type="password" autoComplete="new-password" minLength={10} required className={champ} />
+        <input name="confirmation" type="password" autoComplete="new-password" required className={champ} {...attributs} />
       </label>
       {etat.erreur && (
         <p role="alert" className="text-sm text-ecart">

@@ -27,6 +27,11 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - `agent_comptable` (subalterne du comptable) : sans station propre, suit en LECTURE SEULE les stations que la direction lui affecte (table `stations_suivies`, fonction `prive.suit_station`). Ne lit ni le journal ni les rapports. Les policies de lecture utilisent `suit_station`, celles d'écriture restent sur `est_direction`.
 - Équipe Ecarto : table `operateurs` (ajout à la main en SQL). Espace `/administration` : inscrit une entreprise cliente et son directeur général (compte créé par le serveur avec la clé secrète, mot de passe provisoire à changer à la première connexion). Un opérateur ne voit aucune donnée de vente.
 
+## Connexion des pompistes (migration 0007)
+- Pas d'e-mail : code entreprise (`entreprises.code_connexion`, 6 caractères, fixe) + matricule (fixe) + code personnel à 6 chiffres. Lien : `/connexion?entreprise=CODE`.
+- Compte Supabase Auth à adresse technique (`src/lib/pompiste.ts`), jamais d'envoi vers elle. Blocage 15 min après 5 échecs, 24 h après 10 (`connexions_echouees`, fonctions réservées au serveur).
+- La direction crée le pompiste dans `/equipe` (code provisoire affiché une fois), donne un nouveau code, change la station. Premier accès : `/mot-de-passe` demande un code à 6 chiffres.
+
 ## Interfaces par rôle (jour + 7 derniers jours)
 - Vendeur → `/mon-service`, chef de site → `/ma-station`, direction et agent comptable → `/tableau-de-bord` (+ `/equipe` et `/stations` pour la direction, liens via `liensNavigation`). `exigerRole()` (src/lib/membre.ts) renvoie chacun vers la sienne.
 - `/equipe` : la direction ajoute comptable, agents comptables, chefs de site, directeurs (compte créé par le serveur, mot de passe provisoire), affecte les stations des agents, désactive un membre.
