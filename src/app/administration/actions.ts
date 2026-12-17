@@ -1,24 +1,15 @@
 "use server";
 
-import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { estOperateur, lireSession } from "@/lib/membre";
 import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
+import { motDePasseProvisoire } from "@/lib/mot-de-passe";
 
 export type EtatInscription = {
   erreur?: string;
   // Affiché UNE fois à l'opérateur, jamais enregistré en clair.
   succes?: { entreprise: string; email: string; motDePasse: string };
 };
-
-// Sans 0/O, 1/l/I : le mot de passe se dicte au téléphone sans erreur.
-const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-
-function motDePasseProvisoire(): string {
-  let s = "";
-  for (let i = 0; i < 12; i++) s += ALPHABET[randomInt(ALPHABET.length)];
-  return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
-}
 
 function texte(formData: FormData, nom: string): string {
   return String(formData.get(nom) ?? "").trim();

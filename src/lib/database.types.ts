@@ -1113,6 +1113,53 @@ export type Database = {
           },
         ]
       }
+      stations_suivies: {
+        Row: {
+          cree_le: string
+          entreprise_id: string
+          id: string
+          membre_id: string
+          station_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cree_le?: string
+          entreprise_id: string
+          id?: string
+          membre_id: string
+          station_id: string
+        }
+        Update: {
+          cree_le?: string
+          entreprise_id?: string
+          id?: string
+          membre_id?: string
+          station_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stations_suivies_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stations_suivies_membre_id_fkey"
+            columns: ["membre_id"]
+            isOneToOne: false
+            referencedRelation: "membres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stations_suivies_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       ecarts_cuves: {
@@ -1352,6 +1399,7 @@ export type Database = {
         | "comptable"
         | "directeur_financier"
         | "directeur_general"
+        | "agent_comptable"
       statut_correction: "en_attente" | "validee" | "refusee"
       statut_poste: "ouvert" | "cloture"
       statut_service: "en_cours" | "caisse_rendue"
@@ -1492,6 +1540,7 @@ export const Constants = {
         "comptable",
         "directeur_financier",
         "directeur_general",
+        "agent_comptable",
       ],
       statut_correction: ["en_attente", "validee", "refusee"],
       statut_poste: ["ouvert", "cloture"],

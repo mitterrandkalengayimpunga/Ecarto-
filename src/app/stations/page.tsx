@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { exigerRole, LIBELLES_ROLES } from "@/lib/membre";
+import { exigerRole, LIBELLES_ROLES, liensNavigation } from "@/lib/membre";
 import { createClient } from "@/lib/supabase/server";
 import { ROLES_DIRECTION } from "@/lib/types";
 import { EnTete } from "@/components/tableau";
@@ -19,10 +19,7 @@ export default async function Stations() {
       <EnTete
         titre="Stations"
         sousTitre={`${membre.nom_complet} · ${LIBELLES_ROLES[membre.role]}`}
-        liens={[
-          { href: "/tableau-de-bord", libelle: "Tableau général" },
-          { href: "/stations", libelle: "Stations", actif: true },
-        ]}
+        liens={liensNavigation(membre, "/stations")}
       />
       <section className="rounded-xl border border-slate-200 bg-white p-4">
         <h2 className="mb-2 font-semibold">Stations</h2>

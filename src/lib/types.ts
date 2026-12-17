@@ -26,6 +26,10 @@ export const ROLES_DIRECTION: readonly RoleMembre[] = [
   "directeur_general",
 ];
 
+// Qui voit le tableau général : la direction (toute l'entreprise) et les
+// agents comptables (seulement les stations qui leur sont affectées).
+export const ROLES_SUIVI: readonly RoleMembre[] = [...ROLES_DIRECTION, "agent_comptable"];
+
 export type Entreprise = Tables<"entreprises">;
 export type Station = Tables<"stations">;
 export type Membre = Tables<"membres">;
@@ -51,3 +55,4 @@ export type LitresReleve = Tables<"litres_releves">;
 // Équipe Ecarto (inscription des entreprises clientes).
 export type Operateur = Tables<"operateurs">;
 export type RapportEnvoye = Tables<"rapports_envoyes">;
+export type StationSuivie = Tables<"stations_suivies">;

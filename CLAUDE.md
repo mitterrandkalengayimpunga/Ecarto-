@@ -23,11 +23,14 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 
 ## Rôles
 - Terrain : `vendeur` (ses propres saisies), `chef_site` (sa station).
-- Direction : `comptable`, `directeur_financier`, `directeur_general` (toute l'entreprise, mêmes droits).
+- Direction : `comptable` (« comptable général »), `directeur_financier`, `directeur_general` (toute l'entreprise, mêmes droits).
+- `agent_comptable` (subalterne du comptable) : sans station propre, suit en LECTURE SEULE les stations que la direction lui affecte (table `stations_suivies`, fonction `prive.suit_station`). Ne lit ni le journal ni les rapports. Les policies de lecture utilisent `suit_station`, celles d'écriture restent sur `est_direction`.
 - Équipe Ecarto : table `operateurs` (ajout à la main en SQL). Espace `/administration` : inscrit une entreprise cliente et son directeur général (compte créé par le serveur avec la clé secrète, mot de passe provisoire à changer à la première connexion). Un opérateur ne voit aucune donnée de vente.
 
 ## Interfaces par rôle (jour + 7 derniers jours)
-- Vendeur → `/mon-service`, chef de site → `/ma-station`, direction → `/tableau-de-bord` (+ `/stations`). `exigerRole()` (src/lib/membre.ts) renvoie chacun vers la sienne.
+- Vendeur → `/mon-service`, chef de site → `/ma-station`, direction et agent comptable → `/tableau-de-bord` (+ `/equipe` et `/stations` pour la direction, liens via `liensNavigation`).
+- `/equipe` : la direction ajoute comptable, agents comptables, chefs de site, directeurs (compte créé par le serveur, mot de passe provisoire), affecte les stations des agents, désactive un membre.
+- Temps réel : `src/components/en-direct.tsx` (Supabase Realtime, publication `supabase_realtime`, RLS appliquée à chaque abonné) rafraîchit la page ; fil d'activité de la direction tiré de `journal_audit` (`src/lib/activite.ts`). `exigerRole()` (src/lib/membre.ts) renvoie chacun vers la sienne.
 - Données : `src/lib/tableau.ts`, lues au nom de l'utilisateur (la RLS limite). Graphiques SVG sans bibliothèque : `src/components/graphiques.tsx`.
 - Un composant client ne reçoit pas de fonction : passer un nom de format (`src/lib/formats.ts`).
 

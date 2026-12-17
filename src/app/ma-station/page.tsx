@@ -4,6 +4,7 @@ import { donneesStation } from "@/lib/tableau";
 import { createClient } from "@/lib/supabase/server";
 import { EnTete } from "@/components/tableau";
 import { TableauStation } from "@/components/tableau-station";
+import { EnDirect } from "@/components/en-direct";
 
 export const metadata: Metadata = { title: "Ma station" };
 
@@ -22,6 +23,7 @@ export default async function MaStation() {
         titre={`Ma station · ${station?.nom ?? ""}`}
         sousTitre={`${membre.nom_complet} · chef de site`}
       />
+      <EnDirect />
       <TableauStation d={d} />
     </main>
   );

@@ -38,7 +38,8 @@ export function estDirection(membre: Membre | null): boolean {
 export const LIBELLES_ROLES: Record<Membre["role"], string> = {
   vendeur: "Vendeur",
   chef_site: "Chef de site",
-  comptable: "Comptable",
+  comptable: "Comptable général",
+  agent_comptable: "Agent comptable",
   directeur_financier: "Directeur financier",
   directeur_general: "Directeur général",
 };
@@ -55,7 +56,8 @@ export const estOperateur = cache(async (userId: string): Promise<boolean> => {
   return data?.actif === true;
 });
 
-// L'interface de chaque rôle (prompt 4, point 4).
+// L'interface de chaque rôle (prompt 4, point 4). L'agent comptable
+// partage le tableau général, limité par la base à ses stations.
 export function interfaceDuRole(role: Membre["role"]): string {
   if (role === "vendeur") return "/mon-service";
   if (role === "chef_site") return "/ma-station";
@@ -77,4 +79,13 @@ export async function exigerRole(
   }
   if (!roles.includes(session.membre.role)) redirect(interfaceDuRole(session.membre.role));
   return session as Session & { membre: Membre };
+}
+
+// Liens de navigation de la direction et du tableau général.
+export function liensNavigation(membre: Membre, actif: string) {
+  const liens = [{ href: "/tableau-de-bord", libelle: "Tableau général" }];
+  if (estDirection(membre)) {
+    liens.push({ href: "/equipe", libelle: "Équipe" }, { href: "/stations", libelle: "Stations" });
+  }
+  return liens.length > 1 ? liens.map((l) => ({ ...l, actif: l.href === actif })) : [];
 }
