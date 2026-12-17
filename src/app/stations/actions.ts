@@ -35,7 +35,7 @@ export async function ajouterStation(
     .insert({ entreprise_id: acces.membre.entreprise_id, nom, ville, adresse });
   if (error) return { erreur: "La station n'a pas pu être ajoutée." };
 
-  revalidatePath("/tableau-de-bord");
+  revalidatePath("/stations");
   return { ok: `Station « ${nom} » ajoutée.` };
 }
 
@@ -65,6 +65,6 @@ export async function supprimerStation(
   }
   if (!count) return { erreur: "Station introuvable." };
 
-  revalidatePath("/tableau-de-bord");
+  revalidatePath("/stations");
   return { ok: "Station supprimée." };
 }

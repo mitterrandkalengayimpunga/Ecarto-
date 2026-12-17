@@ -6,7 +6,7 @@ import {
   ajouterStation,
   supprimerStation,
   type EtatFormulaire,
-} from "@/app/tableau-de-bord/actions";
+} from "@/app/stations/actions";
 
 const champ = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-base";
 

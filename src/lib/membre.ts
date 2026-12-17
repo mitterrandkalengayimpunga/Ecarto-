@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ROLES_DIRECTION, type Membre } from "@/lib/types";
 
@@ -53,3 +54,27 @@ export const estOperateur = cache(async (userId: string): Promise<boolean> => {
     .maybeSingle();
   return data?.actif === true;
 });
+
+// L'interface de chaque rôle (prompt 4, point 4).
+export function interfaceDuRole(role: Membre["role"]): string {
+  if (role === "vendeur") return "/mon-service";
+  if (role === "chef_site") return "/ma-station";
+  return "/tableau-de-bord";
+}
+
+// À appeler en tête de chaque page de rôle : renvoie vers la connexion,
+// vers l'espace équipe, ou vers l'interface du rôle si ce n'est pas la bonne.
+// La RLS reste la vraie barrière : ceci évite seulement une page vide.
+export async function exigerRole(
+  roles: readonly Membre["role"][],
+  chemin: string,
+): Promise<Session & { membre: Membre }> {
+  const session = await lireSession();
+  if (!session) redirect(`/connexion?suite=${encodeURIComponent(chemin)}`);
+  if (!session.membre) {
+    if (await estOperateur(session.userId)) redirect("/administration");
+    redirect("/sans-acces");
+  }
+  if (!roles.includes(session.membre.role)) redirect(interfaceDuRole(session.membre.role));
+  return session as Session & { membre: Membre };
+}

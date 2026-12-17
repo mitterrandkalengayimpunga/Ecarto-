@@ -26,6 +26,11 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - Direction : `comptable`, `directeur_financier`, `directeur_general` (toute l'entreprise, mêmes droits).
 - Équipe Ecarto : table `operateurs` (ajout à la main en SQL). Espace `/administration` : inscrit une entreprise cliente et son directeur général (compte créé par le serveur avec la clé secrète, mot de passe provisoire à changer à la première connexion). Un opérateur ne voit aucune donnée de vente.
 
+## Interfaces par rôle (jour + 7 derniers jours)
+- Vendeur → `/mon-service`, chef de site → `/ma-station`, direction → `/tableau-de-bord` (+ `/stations`). `exigerRole()` (src/lib/membre.ts) renvoie chacun vers la sienne.
+- Données : `src/lib/tableau.ts`, lues au nom de l'utilisateur (la RLS limite). Graphiques SVG sans bibliothèque : `src/components/graphiques.tsx`.
+- Un composant client ne reçoit pas de fonction : passer un nom de format (`src/lib/formats.ts`).
+
 ## Rapport du soir par e-mail
 - Tâche planifiée Vercel (`vercel.json`, 20 h UTC = 21 h Kinshasa) → `/api/taches/rapport-du-soir`, protégée par `CRON_SECRET`.
 - Envoi par Resend (`RESEND_API_KEY`, `EMAIL_EXPEDITEUR` sur un domaine vérifié) au directeur général et au directeur financier.
