@@ -28,5 +28,6 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 ## Conventions
 - Code, tables, colonnes, routes et textes de l'interface en français.
 - Avant de finir une tâche : `npm run verifier` (lint, types, build) doit passer.
-- Tests SQL : `supabase/tests/*.sql`, à faire tourner sur une base de test, jamais sur la production.
+- Tests SQL : `npm run test:sql` (Postgres local jetable, jamais la production). Toute nouvelle règle de droit ou de calcul ajoute son test dans `supabase/tests/`.
+- PL/pgSQL évalue toute une condition : pas de `if tg_table_name = 'x' and new.colonne …` quand la colonne n'existe pas sur toutes les tables du trigger. Imbriquer les `if`.
 - Après une migration appliquée : régénérer `src/lib/types.ts`.
