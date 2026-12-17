@@ -1,0 +1,1420 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.2"
+  }
+  public: {
+    Tables: {
+      affectations: {
+        Row: {
+          cree_le: string
+          entreprise_id: string
+          id: string
+          pistolet_id: string
+          poste_id: string
+          station_id: string
+          vendeur_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cree_le?: string
+          entreprise_id: string
+          id?: string
+          pistolet_id: string
+          poste_id: string
+          station_id: string
+          vendeur_id: string
+        }
+        Update: {
+          cree_le?: string
+          entreprise_id?: string
+          id?: string
+          pistolet_id?: string
+          poste_id?: string
+          station_id?: string
+          vendeur_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affectations_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affectations_pistolet_id_fkey"
+            columns: ["pistolet_id"]
+            isOneToOne: false
+            referencedRelation: "pistolets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affectations_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_cuves"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "affectations_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_postes"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "affectations_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "postes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affectations_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affectations_vendeur_id_fkey"
+            columns: ["vendeur_id"]
+            isOneToOne: false
+            referencedRelation: "membres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      corrections: {
+        Row: {
+          ancienne_valeur: NonNullable<Json>
+          cree_le: string
+          demandee_par: string | null
+          entreprise_id: string
+          id: string
+          ligne_id: string
+          nouvelle_valeur: NonNullable<Json>
+          poste_id: string
+          raison: string
+          station_id: string
+          statut: Database["public"]["Enums"]["statut_correction"]
+          table_cible: string
+          valide_le: string | null
+          validee_par: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ancienne_valeur?: NonNullable<Json>
+          cree_le?: string
+          demandee_par?: string | null
+          entreprise_id: string
+          id?: string
+          ligne_id: string
+          nouvelle_valeur: NonNullable<Json>
+          poste_id: string
+          raison: string
+          station_id: string
+          statut?: Database["public"]["Enums"]["statut_correction"]
+          table_cible: string
+          valide_le?: string | null
+          validee_par?: string | null
+        }
+        Update: {
+          ancienne_valeur?: NonNullable<Json>
+          cree_le?: string
+          demandee_par?: string | null
+          entreprise_id?: string
+          id?: string
+          ligne_id?: string
+          nouvelle_valeur?: NonNullable<Json>
+          poste_id?: string
+          raison?: string
+          station_id?: string
+          statut?: Database["public"]["Enums"]["statut_correction"]
+          table_cible?: string
+          valide_le?: string | null
+          validee_par?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "corrections_demandee_par_fkey"
+            columns: ["demandee_par"]
+            isOneToOne: false
+            referencedRelation: "membres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "corrections_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "corrections_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_cuves"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "corrections_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_postes"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "corrections_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "postes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "corrections_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "corrections_validee_par_fkey"
+            columns: ["validee_par"]
+            isOneToOne: false
+            referencedRelation: "membres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cuves: {
+        Row: {
+          bareme: NonNullable<Json>
+          capacite_litres: number
+          cree_le: string
+          entreprise_id: string
+          id: string
+          nom: string | null
+          produit: Database["public"]["Enums"]["produit"]
+          station_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bareme?: NonNullable<Json>
+          capacite_litres: number
+          cree_le?: string
+          entreprise_id: string
+          id?: string
+          nom?: string | null
+          produit: Database["public"]["Enums"]["produit"]
+          station_id: string
+        }
+        Update: {
+          bareme?: NonNullable<Json>
+          capacite_litres?: number
+          cree_le?: string
+          entreprise_id?: string
+          id?: string
+          nom?: string | null
+          produit?: Database["public"]["Enums"]["produit"]
+          station_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cuves_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cuves_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      encaissements: {
+        Row: {
+          client_uuid: string
+          cree_le: string
+          entreprise_id: string
+          id: string
+          montant: number
+          moyen: Database["public"]["Enums"]["moyen_paiement"]
+          recu_le: string
+          saisi_le: string | null
+          service_id: string
+          station_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_uuid: string
+          cree_le?: string
+          entreprise_id: string
+          id?: string
+          montant: number
+          moyen: Database["public"]["Enums"]["moyen_paiement"]
+          recu_le?: string
+          saisi_le?: string | null
+          service_id: string
+          station_id: string
+        }
+        Update: {
+          client_uuid?: string
+          cree_le?: string
+          entreprise_id?: string
+          id?: string
+          montant?: number
+          moyen?: Database["public"]["Enums"]["moyen_paiement"]
+          recu_le?: string
+          saisi_le?: string | null
+          service_id?: string
+          station_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "encaissements_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "encaissements_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_vendeurs"
+            referencedColumns: ["service_id"]
+          },
+          {
+            foreignKeyName: "encaissements_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services_vendeur"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "encaissements_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      entreprises: {
+        Row: {
+          cree_le: string
+          devise: string
+          fuseau: string
+          id: string
+          nom: string
+          seuil_caisse: number
+          seuil_cuve_pct: number
+        }
+        ComputedFields: never
+        Insert: {
+          cree_le?: string
+          devise?: string
+          fuseau?: string
+          id?: string
+          nom: string
+          seuil_caisse?: number
+          seuil_cuve_pct?: number
+        }
+        Update: {
+          cree_le?: string
+          devise?: string
+          fuseau?: string
+          id?: string
+          nom?: string
+          seuil_caisse?: number
+          seuil_cuve_pct?: number
+        }
+        Relationships: []
+      }
+      jauges: {
+        Row: {
+          client_uuid: string
+          cree_le: string
+          cuve_id: string
+          entreprise_id: string
+          id: string
+          litres: number
+          mesure_cm: number
+          moment: Database["public"]["Enums"]["moment_jauge"]
+          poste_id: string
+          recu_le: string
+          saisi_le: string | null
+          station_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_uuid: string
+          cree_le?: string
+          cuve_id: string
+          entreprise_id: string
+          id?: string
+          litres?: number
+          mesure_cm: number
+          moment: Database["public"]["Enums"]["moment_jauge"]
+          poste_id: string
+          recu_le?: string
+          saisi_le?: string | null
+          station_id: string
+        }
+        Update: {
+          client_uuid?: string
+          cree_le?: string
+          cuve_id?: string
+          entreprise_id?: string
+          id?: string
+          litres?: number
+          mesure_cm?: number
+          moment?: Database["public"]["Enums"]["moment_jauge"]
+          poste_id?: string
+          recu_le?: string
+          saisi_le?: string | null
+          station_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jauges_cuve_id_fkey"
+            columns: ["cuve_id"]
+            isOneToOne: false
+            referencedRelation: "cuves"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jauges_cuve_id_fkey"
+            columns: ["cuve_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_cuves"
+            referencedColumns: ["cuve_id"]
+          },
+          {
+            foreignKeyName: "jauges_cuve_id_fkey"
+            columns: ["cuve_id"]
+            isOneToOne: false
+            referencedRelation: "litres_releves"
+            referencedColumns: ["cuve_id"]
+          },
+          {
+            foreignKeyName: "jauges_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jauges_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_cuves"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "jauges_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_postes"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "jauges_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "postes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jauges_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_audit: {
+        Row: {
+          action: string
+          cree_le: string
+          details: NonNullable<Json>
+          entreprise_id: string | null
+          id: number
+          ligne_id: string | null
+          table_cible: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          cree_le?: string
+          details?: NonNullable<Json>
+          entreprise_id?: string | null
+          id?: never
+          ligne_id?: string | null
+          table_cible: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          cree_le?: string
+          details?: NonNullable<Json>
+          entreprise_id?: string | null
+          id?: never
+          ligne_id?: string | null
+          table_cible?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_audit_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      livraisons: {
+        Row: {
+          client_uuid: string
+          cree_le: string
+          cuve_id: string
+          entreprise_id: string
+          id: string
+          litres: number
+          numero_bon: string
+          photo_bon: string | null
+          poste_id: string
+          recu_le: string
+          saisi_le: string | null
+          station_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_uuid: string
+          cree_le?: string
+          cuve_id: string
+          entreprise_id: string
+          id?: string
+          litres: number
+          numero_bon: string
+          photo_bon?: string | null
+          poste_id: string
+          recu_le?: string
+          saisi_le?: string | null
+          station_id: string
+        }
+        Update: {
+          client_uuid?: string
+          cree_le?: string
+          cuve_id?: string
+          entreprise_id?: string
+          id?: string
+          litres?: number
+          numero_bon?: string
+          photo_bon?: string | null
+          poste_id?: string
+          recu_le?: string
+          saisi_le?: string | null
+          station_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "livraisons_cuve_id_fkey"
+            columns: ["cuve_id"]
+            isOneToOne: false
+            referencedRelation: "cuves"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "livraisons_cuve_id_fkey"
+            columns: ["cuve_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_cuves"
+            referencedColumns: ["cuve_id"]
+          },
+          {
+            foreignKeyName: "livraisons_cuve_id_fkey"
+            columns: ["cuve_id"]
+            isOneToOne: false
+            referencedRelation: "litres_releves"
+            referencedColumns: ["cuve_id"]
+          },
+          {
+            foreignKeyName: "livraisons_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "livraisons_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_cuves"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "livraisons_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_postes"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "livraisons_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "postes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "livraisons_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      membres: {
+        Row: {
+          actif: boolean
+          cree_le: string
+          entreprise_id: string
+          id: string
+          matricule: string
+          nom_complet: string
+          role: Database["public"]["Enums"]["role_membre"]
+          station_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actif?: boolean
+          cree_le?: string
+          entreprise_id: string
+          id?: string
+          matricule: string
+          nom_complet: string
+          role: Database["public"]["Enums"]["role_membre"]
+          station_id?: string | null
+          user_id: string
+        }
+        Update: {
+          actif?: boolean
+          cree_le?: string
+          entreprise_id?: string
+          id?: string
+          matricule?: string
+          nom_complet?: string
+          role?: Database["public"]["Enums"]["role_membre"]
+          station_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membres_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "membres_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pistolets: {
+        Row: {
+          actif: boolean
+          cree_le: string
+          cuve_id: string
+          dernier_index: number
+          entreprise_id: string
+          id: string
+          index_max: number | null
+          numero: string
+          station_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actif?: boolean
+          cree_le?: string
+          cuve_id: string
+          dernier_index?: number
+          entreprise_id: string
+          id?: string
+          index_max?: number | null
+          numero: string
+          station_id: string
+        }
+        Update: {
+          actif?: boolean
+          cree_le?: string
+          cuve_id?: string
+          dernier_index?: number
+          entreprise_id?: string
+          id?: string
+          index_max?: number | null
+          numero?: string
+          station_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pistolets_cuve_id_fkey"
+            columns: ["cuve_id"]
+            isOneToOne: false
+            referencedRelation: "cuves"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pistolets_cuve_id_fkey"
+            columns: ["cuve_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_cuves"
+            referencedColumns: ["cuve_id"]
+          },
+          {
+            foreignKeyName: "pistolets_cuve_id_fkey"
+            columns: ["cuve_id"]
+            isOneToOne: false
+            referencedRelation: "litres_releves"
+            referencedColumns: ["cuve_id"]
+          },
+          {
+            foreignKeyName: "pistolets_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pistolets_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      postes: {
+        Row: {
+          chef_site_id: string | null
+          client_uuid: string
+          cloture_le: string | null
+          cloture_par: string | null
+          cree_le: string
+          date_poste: string
+          entreprise_id: string
+          id: string
+          observation: string | null
+          periode: Database["public"]["Enums"]["periode_poste"]
+          recu_le: string
+          saisi_le: string | null
+          station_id: string
+          statut: Database["public"]["Enums"]["statut_poste"]
+        }
+        ComputedFields: never
+        Insert: {
+          chef_site_id?: string | null
+          client_uuid: string
+          cloture_le?: string | null
+          cloture_par?: string | null
+          cree_le?: string
+          date_poste: string
+          entreprise_id: string
+          id?: string
+          observation?: string | null
+          periode: Database["public"]["Enums"]["periode_poste"]
+          recu_le?: string
+          saisi_le?: string | null
+          station_id: string
+          statut?: Database["public"]["Enums"]["statut_poste"]
+        }
+        Update: {
+          chef_site_id?: string | null
+          client_uuid?: string
+          cloture_le?: string | null
+          cloture_par?: string | null
+          cree_le?: string
+          date_poste?: string
+          entreprise_id?: string
+          id?: string
+          observation?: string | null
+          periode?: Database["public"]["Enums"]["periode_poste"]
+          recu_le?: string
+          saisi_le?: string | null
+          station_id?: string
+          statut?: Database["public"]["Enums"]["statut_poste"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "postes_chef_site_id_fkey"
+            columns: ["chef_site_id"]
+            isOneToOne: false
+            referencedRelation: "membres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "postes_cloture_par_fkey"
+            columns: ["cloture_par"]
+            isOneToOne: false
+            referencedRelation: "membres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "postes_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "postes_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prix_produits: {
+        Row: {
+          cree_le: string
+          depuis: string
+          entreprise_id: string
+          id: string
+          prix_litre: number
+          produit: Database["public"]["Enums"]["produit"]
+        }
+        ComputedFields: never
+        Insert: {
+          cree_le?: string
+          depuis: string
+          entreprise_id: string
+          id?: string
+          prix_litre: number
+          produit: Database["public"]["Enums"]["produit"]
+        }
+        Update: {
+          cree_le?: string
+          depuis?: string
+          entreprise_id?: string
+          id?: string
+          prix_litre?: number
+          produit?: Database["public"]["Enums"]["produit"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prix_produits_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      releves_index: {
+        Row: {
+          client_uuid: string
+          cree_le: string
+          entreprise_id: string
+          id: string
+          index_debut: number
+          index_fin: number | null
+          photo_debut: string | null
+          photo_fin: string | null
+          pistolet_id: string
+          recu_le: string
+          remise_zero: boolean
+          saisi_le: string | null
+          service_id: string
+          station_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_uuid: string
+          cree_le?: string
+          entreprise_id: string
+          id?: string
+          index_debut: number
+          index_fin?: number | null
+          photo_debut?: string | null
+          photo_fin?: string | null
+          pistolet_id: string
+          recu_le?: string
+          remise_zero?: boolean
+          saisi_le?: string | null
+          service_id: string
+          station_id: string
+        }
+        Update: {
+          client_uuid?: string
+          cree_le?: string
+          entreprise_id?: string
+          id?: string
+          index_debut?: number
+          index_fin?: number | null
+          photo_debut?: string | null
+          photo_fin?: string | null
+          pistolet_id?: string
+          recu_le?: string
+          remise_zero?: boolean
+          saisi_le?: string | null
+          service_id?: string
+          station_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "releves_index_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "releves_index_pistolet_id_fkey"
+            columns: ["pistolet_id"]
+            isOneToOne: false
+            referencedRelation: "pistolets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "releves_index_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_vendeurs"
+            referencedColumns: ["service_id"]
+          },
+          {
+            foreignKeyName: "releves_index_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services_vendeur"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "releves_index_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      services_vendeur: {
+        Row: {
+          client_uuid: string
+          cree_le: string
+          entreprise_id: string
+          id: string
+          poste_id: string
+          recu_le: string
+          rendu_le: string | null
+          saisi_le: string | null
+          station_id: string
+          statut: Database["public"]["Enums"]["statut_service"]
+          vendeur_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_uuid: string
+          cree_le?: string
+          entreprise_id: string
+          id?: string
+          poste_id: string
+          recu_le?: string
+          rendu_le?: string | null
+          saisi_le?: string | null
+          station_id: string
+          statut?: Database["public"]["Enums"]["statut_service"]
+          vendeur_id: string
+        }
+        Update: {
+          client_uuid?: string
+          cree_le?: string
+          entreprise_id?: string
+          id?: string
+          poste_id?: string
+          recu_le?: string
+          rendu_le?: string | null
+          saisi_le?: string | null
+          station_id?: string
+          statut?: Database["public"]["Enums"]["statut_service"]
+          vendeur_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "services_vendeur_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_cuves"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_postes"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "postes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_vendeur_id_fkey"
+            columns: ["vendeur_id"]
+            isOneToOne: false
+            referencedRelation: "membres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stations: {
+        Row: {
+          adresse: string | null
+          cree_le: string
+          entreprise_id: string
+          id: string
+          nom: string
+          ville: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          adresse?: string | null
+          cree_le?: string
+          entreprise_id: string
+          id?: string
+          nom: string
+          ville?: string | null
+        }
+        Update: {
+          adresse?: string | null
+          cree_le?: string
+          entreprise_id?: string
+          id?: string
+          nom?: string
+          ville?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stations_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      ecarts_cuves: {
+        Row: {
+          cuve_id: string | null
+          ecart_litres: number | null
+          entreprise_id: string | null
+          litres_livres: number | null
+          litres_sortis: number | null
+          litres_vendus: number | null
+          poste_id: string | null
+          produit: Database["public"]["Enums"]["produit"] | null
+          station_id: string | null
+          stock_fermeture: number | null
+          stock_ouverture: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "postes_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "postes_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ecarts_postes: {
+        Row: {
+          alerte: boolean | null
+          date_poste: string | null
+          ecart_caisse: number | null
+          ecart_cuve: number | null
+          entreprise_id: string | null
+          litres_sortis_cuves: number | null
+          litres_vendus_index: number | null
+          montant_attendu: number | null
+          montant_encaisse: number | null
+          periode: Database["public"]["Enums"]["periode_poste"] | null
+          poste_id: string | null
+          station_id: string | null
+          statut: Database["public"]["Enums"]["statut_poste"] | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "postes_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "postes_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ecarts_vendeurs: {
+        Row: {
+          date_poste: string | null
+          ecart_caisse: number | null
+          entreprise_id: string | null
+          litres_vendus: number | null
+          montant_attendu: number | null
+          montant_encaisse: number | null
+          periode: Database["public"]["Enums"]["periode_poste"] | null
+          poste_id: string | null
+          prix_manquant: boolean | null
+          service_id: string | null
+          station_id: string | null
+          statut: Database["public"]["Enums"]["statut_service"] | null
+          vendeur_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "services_vendeur_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_cuves"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_postes"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "postes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_vendeur_id_fkey"
+            columns: ["vendeur_id"]
+            isOneToOne: false
+            referencedRelation: "membres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      litres_releves: {
+        Row: {
+          cuve_id: string | null
+          entreprise_id: string | null
+          litres: number | null
+          pistolet_id: string | null
+          poste_id: string | null
+          produit: Database["public"]["Enums"]["produit"] | null
+          releve_id: string | null
+          service_id: string | null
+          station_id: string | null
+          vendeur_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "releves_index_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "releves_index_pistolet_id_fkey"
+            columns: ["pistolet_id"]
+            isOneToOne: false
+            referencedRelation: "pistolets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "releves_index_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_vendeurs"
+            referencedColumns: ["service_id"]
+          },
+          {
+            foreignKeyName: "releves_index_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services_vendeur"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "releves_index_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_cuves"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "ecarts_postes"
+            referencedColumns: ["poste_id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_poste_id_fkey"
+            columns: ["poste_id"]
+            isOneToOne: false
+            referencedRelation: "postes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "services_vendeur_vendeur_id_fkey"
+            columns: ["vendeur_id"]
+            isOneToOne: false
+            referencedRelation: "membres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      moment_jauge: "ouverture" | "fermeture"
+      moyen_paiement: "especes" | "mobile_money" | "carte" | "bon_credit"
+      periode_poste: "matin" | "soir" | "nuit"
+      produit: "essence" | "gasoil" | "petrole"
+      role_membre:
+        | "vendeur"
+        | "chef_site"
+        | "comptable"
+        | "directeur_financier"
+        | "directeur_general"
+      statut_correction: "en_attente" | "validee" | "refusee"
+      statut_poste: "ouvert" | "cloture"
+      statut_service: "en_cours" | "caisse_rendue"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      moment_jauge: ["ouverture", "fermeture"],
+      moyen_paiement: ["especes", "mobile_money", "carte", "bon_credit"],
+      periode_poste: ["matin", "soir", "nuit"],
+      produit: ["essence", "gasoil", "petrole"],
+      role_membre: [
+        "vendeur",
+        "chef_site",
+        "comptable",
+        "directeur_financier",
+        "directeur_general",
+      ],
+      statut_correction: ["en_attente", "validee", "refusee"],
+      statut_poste: ["ouvert", "cloture"],
+      statut_service: ["en_cours", "caisse_rendue"],
+    },
+  },
+} as const
