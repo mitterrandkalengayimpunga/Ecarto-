@@ -5,6 +5,7 @@ import { supabaseConfigure, supabasePublishableKey, supabaseUrl } from "@/lib/en
 
 // Pages accessibles sans être connecté.
 const PAGES_PUBLIQUES = ["/", "/connexion"];
+const PAGE_MOT_DE_PASSE = "/mot-de-passe";
 
 // Rafraîchit la session Supabase à chaque requête et renvoie vers
 // /connexion quand une page protégée est demandée sans session.
@@ -41,6 +42,17 @@ export async function mettreAJourSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/connexion";
     url.searchParams.set("suite", chemin);
+    return NextResponse.redirect(url);
+  }
+
+  // Mot de passe provisoire (compte créé par l'équipe Ecarto ou la direction) :
+  // rien d'autre n'est accessible tant qu'il n'est pas changé. Le drapeau est
+  // dans app_metadata, que l'utilisateur ne peut pas modifier lui-même.
+  const provisoire = data?.claims?.app_metadata?.mot_de_passe_provisoire === true;
+  if (connecte && provisoire && chemin !== PAGE_MOT_DE_PASSE) {
+    const url = request.nextUrl.clone();
+    url.pathname = PAGE_MOT_DE_PASSE;
+    url.search = "";
     return NextResponse.redirect(url);
   }
 

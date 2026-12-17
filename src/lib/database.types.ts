@@ -604,6 +604,7 @@ export type Database = {
           nom_complet: string
           role: Database["public"]["Enums"]["role_membre"]
           station_id: string | null
+          telephone: string | null
           user_id: string
         }
         ComputedFields: never
@@ -616,6 +617,7 @@ export type Database = {
           nom_complet: string
           role: Database["public"]["Enums"]["role_membre"]
           station_id?: string | null
+          telephone?: string | null
           user_id: string
         }
         Update: {
@@ -627,6 +629,7 @@ export type Database = {
           nom_complet?: string
           role?: Database["public"]["Enums"]["role_membre"]
           station_id?: string | null
+          telephone?: string | null
           user_id?: string
         }
         Relationships: [
@@ -645,6 +648,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      operateurs: {
+        Row: {
+          actif: boolean
+          cree_le: string
+          nom_complet: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actif?: boolean
+          cree_le?: string
+          nom_complet: string
+          user_id: string
+        }
+        Update: {
+          actif?: boolean
+          cree_le?: string
+          nom_complet?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       pistolets: {
         Row: {
@@ -1258,7 +1283,17 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      inscrire_entreprise: {
+        Args: {
+          p_dg_matricule: string
+          p_dg_nom_complet: string
+          p_dg_telephone: string
+          p_dg_user_id: string
+          p_nom_entreprise: string
+          p_operateur: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       moment_jauge: "ouverture" | "fermeture"

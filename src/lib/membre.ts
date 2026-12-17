@@ -41,3 +41,15 @@ export const LIBELLES_ROLES: Record<Membre["role"], string> = {
   directeur_financier: "Directeur financier",
   directeur_general: "Directeur général",
 };
+
+// Vrai si l'utilisateur connecté est un opérateur Ecarto actif.
+// La RLS ne rend que sa propre ligne de la table operateurs.
+export const estOperateur = cache(async (userId: string): Promise<boolean> => {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("operateurs")
+    .select("actif")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return data?.actif === true;
+});

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { seDeconnecter } from "@/app/actions/auth";
-import { estDirection, LIBELLES_ROLES, lireSession } from "@/lib/membre";
+import { estDirection, estOperateur, LIBELLES_ROLES, lireSession } from "@/lib/membre";
 import { siteConfig } from "@/config/site";
 import { FormulaireStation, ListeStations } from "./stations";
 
@@ -12,6 +12,8 @@ export default async function TableauDeBord() {
   const session = await lireSession();
   if (!session) redirect("/connexion");
   const { membre } = session;
+  // L'équipe Ecarto n'est membre d'aucune entreprise : elle a son propre espace.
+  if (!membre && (await estOperateur(session.userId))) redirect("/administration");
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">

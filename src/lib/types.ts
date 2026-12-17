@@ -47,3 +47,6 @@ export type EcartVendeur = Tables<"ecarts_vendeurs">;
 export type EcartCuve = Tables<"ecarts_cuves">;
 export type EcartPoste = Tables<"ecarts_postes">;
 export type LitresReleve = Tables<"litres_releves">;
+
+// Équipe Ecarto (inscription des entreprises clientes).
+export type Operateur = Tables<"operateurs">;

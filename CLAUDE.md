@@ -24,6 +24,7 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 ## Rôles
 - Terrain : `vendeur` (ses propres saisies), `chef_site` (sa station).
 - Direction : `comptable`, `directeur_financier`, `directeur_general` (toute l'entreprise, mêmes droits).
+- Équipe Ecarto : table `operateurs` (ajout à la main en SQL). Espace `/administration` : inscrit une entreprise cliente et son directeur général (compte créé par le serveur avec la clé secrète, mot de passe provisoire à changer à la première connexion). Un opérateur ne voit aucune donnée de vente.
 
 ## Conventions
 - Code, tables, colonnes, routes et textes de l'interface en français.
