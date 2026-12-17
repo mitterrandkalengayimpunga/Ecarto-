@@ -1,0 +1,32 @@
+# Ecarto · Règles du projet
+
+Ecarto détecte les écarts dans les stations-service : index des pompes, jauge des cuves et caisse de chaque vendeur, comparés à chaque poste. Le cahier des charges fait foi : `docs/cahier-des-charges.md`. Les prompts de construction : `docs/prompts.md`.
+
+## Stack
+- Next.js 16 (App Router, `src/`), React 19, TypeScript strict, Tailwind 4.
+- Next.js 16 diffère des versions connues : lire `node_modules/next/dist/docs/` avant d'utiliser une API. Le middleware s'appelle `src/proxy.ts`.
+- `cacheComponents` est volontairement désactivé : données confidentielles et propres à chaque utilisateur, rien n'est mis en cache côté serveur.
+- Supabase (Postgres, Auth, Storage) via `@supabase/ssr`. Clients : `src/lib/supabase/client.ts` (navigateur), `server.ts` (serveur).
+- Hébergement Vercel. Téléphone d'abord : Android d'entrée de gamme, réseau faible.
+
+## Règles absolues
+1. **Aucune clé** dans le code, les commits ou la conversation. Les variables sont dans `.env.local` (local) et dans Vercel (production). Modèle : `.env.example`.
+2. La clé secrète Supabase (`SUPABASE_SECRET_KEY`) ne sert que dans du code serveur marqué `import "server-only"`. Jamais de préfixe `NEXT_PUBLIC_`.
+3. **Les droits se décident dans la base** (RLS + triggers), jamais seulement en cachant un bouton. Une page interdite ne reçoit aucune donnée.
+4. RLS activée sur **chaque** table, 4 policies (select, insert, update, delete), `with check` sur insert et update.
+5. Les fonctions de contrôle des droits sont `security definer`, `set search_path = ''`, dans le schéma `prive` (non exposé par l'API).
+6. Une migration appliquée ne se modifie plus : on en écrit une nouvelle (`supabase/migrations/000N_nom.sql`), commentée en français.
+7. Les écarts ne se stockent pas, ils se calculent (vues `security_invoker = true`).
+8. Montants en entiers (francs). Litres en `numeric(12,2)`.
+9. Un poste clôturé ne se modifie plus, même par la direction. Le journal d'audit ne se modifie ni ne s'efface.
+10. Un membre n'est jamais supprimé : il est désactivé.
+
+## Rôles
+- Terrain : `vendeur` (ses propres saisies), `chef_site` (sa station).
+- Direction : `comptable`, `directeur_financier`, `directeur_general` (toute l'entreprise, mêmes droits).
+
+## Conventions
+- Code, tables, colonnes, routes et textes de l'interface en français.
+- Avant de finir une tâche : `npm run verifier` (lint, types, build) doit passer.
+- Tests SQL : `supabase/tests/*.sql`, à faire tourner sur une base de test, jamais sur la production.
+- Après une migration appliquée : régénérer `src/lib/types.ts`.

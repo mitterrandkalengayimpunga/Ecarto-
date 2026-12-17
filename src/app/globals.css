@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* Polices du système : rien à télécharger, rapide sur un Android d'entrée de gamme. */
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-ecart: #dc2626;
+  --color-juste: #16a34a;
+}
+
+body {
+  background: #f8fafc;
+  color: #0f172a;
+}
