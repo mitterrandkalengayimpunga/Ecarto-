@@ -861,6 +861,48 @@ export type Database = {
           },
         ]
       }
+      rapports_envoyes: {
+        Row: {
+          cree_le: string
+          date_rapport: string
+          destinataires: string[]
+          entreprise_id: string
+          envoye_le: string | null
+          erreur: string | null
+          id: string
+          statut: string
+        }
+        ComputedFields: never
+        Insert: {
+          cree_le?: string
+          date_rapport: string
+          destinataires?: string[]
+          entreprise_id: string
+          envoye_le?: string | null
+          erreur?: string | null
+          id?: string
+          statut?: string
+        }
+        Update: {
+          cree_le?: string
+          date_rapport?: string
+          destinataires?: string[]
+          entreprise_id?: string
+          envoye_le?: string | null
+          erreur?: string | null
+          id?: string
+          statut?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rapports_envoyes_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       releves_index: {
         Row: {
           client_uuid: string
@@ -1292,6 +1334,10 @@ export type Database = {
           p_nom_entreprise: string
           p_operateur: string
         }
+        Returns: string
+      }
+      reserver_rapport: {
+        Args: { p_date: string; p_entreprise: string }
         Returns: string
       }
     }

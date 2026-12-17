@@ -50,3 +50,4 @@ export type LitresReleve = Tables<"litres_releves">;
 
 // Équipe Ecarto (inscription des entreprises clientes).
 export type Operateur = Tables<"operateurs">;
+export type RapportEnvoye = Tables<"rapports_envoyes">;

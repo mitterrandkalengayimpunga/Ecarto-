@@ -26,6 +26,12 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - Direction : `comptable`, `directeur_financier`, `directeur_general` (toute l'entreprise, mêmes droits).
 - Équipe Ecarto : table `operateurs` (ajout à la main en SQL). Espace `/administration` : inscrit une entreprise cliente et son directeur général (compte créé par le serveur avec la clé secrète, mot de passe provisoire à changer à la première connexion). Un opérateur ne voit aucune donnée de vente.
 
+## Rapport du soir par e-mail
+- Tâche planifiée Vercel (`vercel.json`, 20 h UTC = 21 h Kinshasa) → `/api/taches/rapport-du-soir`, protégée par `CRON_SECRET`.
+- Envoi par Resend (`RESEND_API_KEY`, `EMAIL_EXPEDITEUR` sur un domaine vérifié) au directeur général et au directeur financier.
+- `rapports_envoyes` empêche un double envoi ; `?date=AAAA-MM-JJ` pour un rattrapage. Contenu : `src/lib/rapport.ts`.
+- Écart au cahier des charges : l'envoi automatique était prévu en v1.1, avancé à la demande du porteur du projet.
+
 ## Conventions
 - Code, tables, colonnes, routes et textes de l'interface en français.
 - Avant de finir une tâche : `npm run verifier` (lint, types, build) doit passer.

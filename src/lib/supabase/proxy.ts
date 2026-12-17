@@ -36,7 +36,8 @@ export async function mettreAJourSession(request: NextRequest) {
   const connecte = Boolean(data?.claims);
 
   const chemin = request.nextUrl.pathname;
-  const publique = PAGES_PUBLIQUES.includes(chemin);
+  // Les tâches planifiées ont leur propre contrôle (secret CRON_SECRET).
+  const publique = PAGES_PUBLIQUES.includes(chemin) || chemin.startsWith("/api/taches/");
 
   if (!connecte && !publique) {
     const url = request.nextUrl.clone();
