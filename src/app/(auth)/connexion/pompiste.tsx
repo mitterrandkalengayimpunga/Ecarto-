@@ -70,7 +70,7 @@ export function FormulairePompiste({ entreprise }: { entreprise: string }) {
       <button
         type="submit"
         disabled={enCours}
-        className="rounded-lg bg-slate-900 px-4 py-3 font-medium text-white disabled:opacity-60"
+        className="rounded-lg bg-marque px-4 py-3 font-medium text-white disabled:opacity-60"
       >
         {enCours ? "Connexion…" : "Se connecter"}
       </button>

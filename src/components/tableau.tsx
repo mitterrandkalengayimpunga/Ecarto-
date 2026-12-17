@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { seDeconnecter } from "@/app/actions/auth";
-import { siteConfig } from "@/config/site";
+import { Logo } from "@/components/logo";
 
 // Éléments communs des tableaux de bord (composants serveur).
 
@@ -16,24 +16,27 @@ export function EnTete({
   liens?: { href: string; libelle: string; actif?: boolean }[];
 }) {
   return (
-    <header className="flex flex-col gap-3">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium text-slate-500">{siteConfig.nom}</p>
-          <h1 className="text-xl font-bold">{titre}</h1>
-          <p className="text-sm text-slate-500">{sousTitre}</p>
-        </div>
+    <header className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/" aria-label="Ecarto, accueil">
+          <Logo />
+        </Link>
         <form action={seDeconnecter}>
-          <button className="text-sm text-slate-600 underline">Se déconnecter</button>
+          <button className="rounded-lg px-2 py-1 text-sm text-slate-600 hover:bg-white">Se déconnecter</button>
         </form>
       </div>
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-marque">{titre}</h1>
+        <p className="text-sm text-slate-500">{sousTitre}</p>
+      </div>
       {liens.length > 0 && (
-        <nav className="flex gap-2 text-sm">
+        <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 text-sm">
           {liens.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className={`rounded-full px-3 py-1 ${l.actif ? "bg-slate-900 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"}`}
+              aria-current={l.actif ? "page" : undefined}
+              className={`shrink-0 rounded-full px-4 py-2 font-medium ${l.actif ? "bg-marque text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"}`}
             >
               {l.libelle}
             </Link>

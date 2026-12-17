@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { redirect } from "next/navigation";
 import { lireSession } from "@/lib/membre";
 import { FormulaireMotDePasse } from "./formulaire";
@@ -12,8 +14,11 @@ export default async function PageMotDePasse() {
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-6 py-12">
+      <Link href="/" aria-label="Ecarto, accueil" className="self-start">
+        <Logo taille="grande" />
+      </Link>
       <div>
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-2xl font-bold tracking-tight text-marque">
           {pompiste ? "Choisissez votre code" : "Choisissez votre mot de passe"}
         </h1>
         <p className="mt-2 text-sm text-slate-500">

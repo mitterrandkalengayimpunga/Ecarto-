@@ -63,7 +63,7 @@ export function FormulaireInscription() {
         <button
           type="submit"
           disabled={enCours}
-          className="self-start rounded-lg bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-60"
+          className="self-start rounded-lg bg-marque px-4 py-2 font-medium text-white disabled:opacity-60"
         >
           {enCours ? "Inscription…" : "Inscrire l'entreprise"}
         </button>

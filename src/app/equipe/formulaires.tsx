@@ -13,7 +13,7 @@ import {
 
 const champ = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-base";
 const bouton =
-  "self-start rounded-lg bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-60";
+  "self-start rounded-lg bg-marque px-4 py-2 font-medium text-white disabled:opacity-60";
 
 type StationCourte = { id: string; nom: string };
 

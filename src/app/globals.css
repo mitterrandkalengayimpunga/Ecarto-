@@ -3,11 +3,26 @@
 /* Polices du système : rien à télécharger, rapide sur un Android d'entrée de gamme. */
 @theme {
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Marque : bleu nuit (confiance, chiffres) et ambre (carburant). */
+  --color-marque: #0b2545;
+  --color-marque-clair: #13315c;
+  --color-ambre: #f59e0b;
+  --color-fond: #f5f7fb;
+  /* États : jamais seuls, toujours avec un mot ou une icône. */
   --color-ecart: #dc2626;
   --color-juste: #16a34a;
 }
 
 body {
-  background: #f8fafc;
+  background: var(--color-fond);
   color: #0f172a;
+}
+
+/* Champs et boutons assez grands pour un doigt (48 px). */
+:where(input, select, button, a) {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid var(--color-ambre);
+  outline-offset: 2px;
 }
