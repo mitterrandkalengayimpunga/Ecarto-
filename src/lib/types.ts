@@ -6,7 +6,7 @@
 // Rappel : entreprise_id et station_id des saisies sont imposés par la base
 // (triggers). Les types les demandent à l'insertion, la base les remplace.
 
-import type { Database, Enums, Tables } from "./database.types";
+import type { Enums, Tables } from "./database.types";
 
 export type { Database, Json } from "./database.types";
 
