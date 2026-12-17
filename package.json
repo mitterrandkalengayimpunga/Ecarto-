@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "verifier": "npm run lint && npm run typecheck && npm run build"
+    "verifier": "npm run lint && npm run typecheck && npm run build",
+    "test:sql": "bash scripts/tester-sql.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
