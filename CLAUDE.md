@@ -28,9 +28,9 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - Équipe Ecarto : table `operateurs` (ajout à la main en SQL). Espace `/administration` : inscrit une entreprise cliente et son directeur général (compte créé par le serveur avec la clé secrète, mot de passe provisoire à changer à la première connexion). Un opérateur ne voit aucune donnée de vente.
 
 ## Interfaces par rôle (jour + 7 derniers jours)
-- Vendeur → `/mon-service`, chef de site → `/ma-station`, direction et agent comptable → `/tableau-de-bord` (+ `/equipe` et `/stations` pour la direction, liens via `liensNavigation`).
+- Vendeur → `/mon-service`, chef de site → `/ma-station`, direction et agent comptable → `/tableau-de-bord` (+ `/equipe` et `/stations` pour la direction, liens via `liensNavigation`). `exigerRole()` (src/lib/membre.ts) renvoie chacun vers la sienne.
 - `/equipe` : la direction ajoute comptable, agents comptables, chefs de site, directeurs (compte créé par le serveur, mot de passe provisoire), affecte les stations des agents, désactive un membre.
-- Temps réel : `src/components/en-direct.tsx` (Supabase Realtime, publication `supabase_realtime`, RLS appliquée à chaque abonné) rafraîchit la page ; fil d'activité de la direction tiré de `journal_audit` (`src/lib/activite.ts`). `exigerRole()` (src/lib/membre.ts) renvoie chacun vers la sienne.
+- Temps réel : `src/components/en-direct.tsx` (Supabase Realtime, publication `supabase_realtime`, RLS appliquée à chaque abonné) rafraîchit la page ; fil d'activité de la direction tiré de `journal_audit` (`src/lib/activite.ts`).
 - Données : `src/lib/tableau.ts`, lues au nom de l'utilisateur (la RLS limite). Graphiques SVG sans bibliothèque : `src/components/graphiques.tsx`.
 - Un composant client ne reçoit pas de fonction : passer un nom de format (`src/lib/formats.ts`).
 
