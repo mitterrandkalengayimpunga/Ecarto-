@@ -2,8 +2,9 @@
 
 const entier = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 
-export const litres = (v: number) => `${entier.format(v)} L`;
-export const francs = (v: number) => `${entier.format(v)} F`;
+// Espace insécable avant l'unité : « 26 902 000 F » ne se coupe jamais avant le F.
+export const litres = (v: number) => `${entier.format(v)}\u00a0L`;
+export const francs = (v: number) => `${entier.format(v)}\u00a0F`;
 
 // Écart signé lisible : « manque 5 000 F », « surplus 200 F », « juste ».
 export function ecartTexte(v: number, unite: (n: number) => string): string {

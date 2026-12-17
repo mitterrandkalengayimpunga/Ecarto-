@@ -19,7 +19,7 @@ export default async function PageConnexion({ searchParams }: PageProps<"/connex
   const lien = (m: string) =>
     `/connexion?mode=${m}${codeEntreprise ? `&entreprise=${codeEntreprise}` : ""}`;
   const onglet = (actif: boolean) =>
-    `flex-1 rounded-md px-3 py-2 text-center text-sm font-medium ${actif ? "bg-white shadow-sm" : "text-slate-600"}`;
+    `flex min-h-11 flex-1 items-center justify-center rounded-md px-3 text-sm font-medium ${actif ? "bg-white shadow-sm" : "text-slate-600"}`;
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-6 py-12">

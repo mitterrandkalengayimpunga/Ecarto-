@@ -90,7 +90,7 @@ export default function Accueil() {
             <span className="rounded-xl bg-white px-2 py-1">
               <Logo />
             </span>
-            <Link href="/connexion?mode=email" className="rounded-lg px-3 py-2 text-sm font-medium text-white/90 ring-1 ring-white/30 hover:bg-white/10">
+            <Link href="/connexion?mode=email" className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium text-white/90 ring-1 ring-white/30 hover:bg-white/10">
               Se connecter
             </Link>
           </header>

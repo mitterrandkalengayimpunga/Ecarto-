@@ -93,7 +93,7 @@ export function Tuile({
   return (
     <div className="rounded-xl border border-black/10 bg-white p-3">
       <p className="text-xs text-slate-500">{libelle}</p>
-      <p className={`mt-1 font-semibold leading-tight ${principal ? "text-3xl" : "text-xl"}`}>{valeur}</p>
+      <p className={`mt-1 font-semibold leading-tight tabular-nums ${principal ? "text-2xl sm:text-3xl" : "text-lg sm:text-xl"}`}>{valeur}</p>
       {detail && (
         <p className={`mt-1 text-xs ${etat === "alerte" ? "text-ecart" : etat === "bon" ? "text-juste" : "text-slate-500"}`}>
           {marque}
