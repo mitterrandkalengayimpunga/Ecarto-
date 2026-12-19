@@ -34,6 +34,14 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - L'équipe Ecarto la traite dans `/administration` : accepter (compte débloqué + `accepter_demande`, tout ou rien ; anciennes demandes sans compte : mot de passe provisoire) ou refuser avec un motif (compte bloqué supprimé). Une seule demande en attente par RCCM ; un RCCM ne s'inscrit qu'une fois.
 - Panneau clair, une colonne, en-tête clair (photo de station prévue, à fournir) ; inscription en 3 étapes (entreprise, siège et activité, compte) ; boutons connexion/inscription en bas.
 
+## Espace admin du propriétaire (migration 0011)
+- `/admin` : vue d'ensemble, entreprises (recherche, filtres, tri, 25 par page, export CSV), fiche entreprise, abonnements (revenu mensuel ESTIMÉ), paiements, journal. `/administration` reste pour les demandes d'inscription.
+- Accès : table `admins` (ajout à la main en SQL, personne ne la lit depuis le site), `est_admin()`. Trois portes : proxy (session), `exigerAdmin()` dans le layout et chaque lecture (non-admin = 404), `adminConnecte()` dans chaque action ; la base revérifie dans `admin_*`.
+- Lectures et actions avec la clé secrète (`src/lib/admin/donnees.ts`, `src/app/admin/actions.ts`) : sans `SUPABASE_SECRET_KEY`, l'admin affiche « Clé secrète absente ».
+- Abonnement : 14 jours d'essai à la création de l'entreprise ; 40 $/station/mois (plan Station), 60 $ (Réseau) ; « Activer 30 jours » exige la référence du paiement (unique par moyen) et écrit `paiements` + `journal_admin` (immuable). Prolonger (motif), changer de plan, suspendre (motif).
+- `membres.derniere_activite` notée après la réponse par `exigerRole()` (au plus toutes les 5 min).
+- Pas encore de blocage d'une entreprise expirée ou suspendue : à décider.
+
 ## Connexion des pompistes (migration 0007)
 - Pas d'e-mail : code entreprise (`entreprises.code_connexion`, 6 caractères, fixe) + matricule (fixe) + code personnel à 6 chiffres. Lien : `/connexion?entreprise=CODE`.
 - Compte Supabase Auth à adresse technique (`src/lib/pompiste.ts`), jamais d'envoi vers elle. Blocage 15 min après 5 échecs, 24 h après 10 (`connexions_echouees`, fonctions réservées au serveur).

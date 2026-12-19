@@ -14,6 +14,64 @@ export type Database = {
   }
   public: {
     Tables: {
+      abonnements: {
+        Row: {
+          cree_le: string
+          entreprise_id: string
+          essai_fin: string | null
+          fin_periode: string | null
+          modifie_le: string
+          motif_suspension: string | null
+          plan: string
+          statut: string
+        }
+        ComputedFields: never
+        Insert: {
+          cree_le?: string
+          entreprise_id: string
+          essai_fin?: string | null
+          fin_periode?: string | null
+          modifie_le?: string
+          motif_suspension?: string | null
+          plan?: string
+          statut?: string
+        }
+        Update: {
+          cree_le?: string
+          entreprise_id?: string
+          essai_fin?: string | null
+          fin_periode?: string | null
+          modifie_le?: string
+          motif_suspension?: string | null
+          plan?: string
+          statut?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "abonnements_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: true
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admins: {
+        Row: {
+          cree_le: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cree_le?: string
+          user_id: string
+        }
+        Update: {
+          cree_le?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       affectations: {
         Row: {
           cree_le: string
@@ -268,6 +326,106 @@ export type Database = {
           },
         ]
       }
+      demandes_inscription: {
+        Row: {
+          adresse: string
+          cree_le: string
+          dg_email: string | null
+          dg_nom_complet: string
+          dg_telephone: string
+          dg_user_id: string | null
+          email: string
+          entreprise_id: string | null
+          forme_juridique: string
+          id: string
+          id_nat: string | null
+          message: string | null
+          motif_refus: string | null
+          nif: string | null
+          nombre_stations: number
+          offre: string
+          province: string
+          raison_sociale: string
+          rccm: string
+          sigle: string | null
+          statut: Database["public"]["Enums"]["statut_demande"]
+          telephone: string
+          traitee_le: string | null
+          traitee_par: string | null
+          ville: string
+        }
+        ComputedFields: never
+        Insert: {
+          adresse: string
+          cree_le?: string
+          dg_email?: string | null
+          dg_nom_complet: string
+          dg_telephone: string
+          dg_user_id?: string | null
+          email: string
+          entreprise_id?: string | null
+          forme_juridique: string
+          id?: string
+          id_nat?: string | null
+          message?: string | null
+          motif_refus?: string | null
+          nif?: string | null
+          nombre_stations: number
+          offre: string
+          province: string
+          raison_sociale: string
+          rccm: string
+          sigle?: string | null
+          statut?: Database["public"]["Enums"]["statut_demande"]
+          telephone: string
+          traitee_le?: string | null
+          traitee_par?: string | null
+          ville: string
+        }
+        Update: {
+          adresse?: string
+          cree_le?: string
+          dg_email?: string | null
+          dg_nom_complet?: string
+          dg_telephone?: string
+          dg_user_id?: string | null
+          email?: string
+          entreprise_id?: string | null
+          forme_juridique?: string
+          id?: string
+          id_nat?: string | null
+          message?: string | null
+          motif_refus?: string | null
+          nif?: string | null
+          nombre_stations?: number
+          offre?: string
+          province?: string
+          raison_sociale?: string
+          rccm?: string
+          sigle?: string | null
+          statut?: Database["public"]["Enums"]["statut_demande"]
+          telephone?: string
+          traitee_le?: string | null
+          traitee_par?: string | null
+          ville?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demandes_inscription_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demandes_inscription_traitee_par_fkey"
+            columns: ["traitee_par"]
+            isOneToOne: false
+            referencedRelation: "operateurs"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       encaissements: {
         Row: {
           client_uuid: string
@@ -337,167 +495,67 @@ export type Database = {
           },
         ]
       }
-      demandes_inscription: {
-        Row: {
-          adresse: string
-          cree_le: string
-          dg_email: string | null
-          dg_nom_complet: string
-          dg_telephone: string
-          dg_user_id: string | null
-          email: string
-          entreprise_id: string | null
-          forme_juridique: string
-          id: string
-          id_nat: string | null
-          message: string | null
-          motif_refus: string | null
-          nif: string | null
-          nombre_stations: number
-          offre: string
-          province: string
-          raison_sociale: string
-          rccm: string
-          sigle: string | null
-          statut: Database["public"]["Enums"]["statut_demande"]
-          telephone: string
-          traitee_le: string | null
-          traitee_par: string | null
-          ville: string
-        }
-        ComputedFields: never
-        Insert: {
-          adresse: string
-          cree_le?: string
-          dg_email?: string | null
-          dg_nom_complet: string
-          dg_telephone: string
-          dg_user_id?: string | null
-          email: string
-          entreprise_id?: string | null
-          forme_juridique: string
-          id?: string
-          id_nat?: string | null
-          message?: string | null
-          motif_refus?: string | null
-          nif?: string | null
-          nombre_stations: number
-          offre: string
-          province: string
-          raison_sociale: string
-          rccm: string
-          sigle?: string | null
-          statut?: Database["public"]["Enums"]["statut_demande"]
-          telephone: string
-          traitee_le?: string | null
-          traitee_par?: string | null
-          ville: string
-        }
-        Update: {
-          adresse?: string
-          cree_le?: string
-          dg_email?: string
-          dg_nom_complet?: string
-          dg_telephone?: string
-          dg_user_id?: string | null
-          email?: string
-          entreprise_id?: string | null
-          forme_juridique?: string
-          id?: string
-          id_nat?: string | null
-          message?: string | null
-          motif_refus?: string | null
-          nif?: string | null
-          nombre_stations?: number
-          offre?: string
-          province?: string
-          raison_sociale?: string
-          rccm?: string
-          sigle?: string | null
-          statut?: Database["public"]["Enums"]["statut_demande"]
-          telephone?: string
-          traitee_le?: string | null
-          traitee_par?: string | null
-          ville?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "demandes_inscription_entreprise_id_fkey"
-            columns: ["entreprise_id"]
-            isOneToOne: false
-            referencedRelation: "entreprises"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "demandes_inscription_traitee_par_fkey"
-            columns: ["traitee_par"]
-            isOneToOne: false
-            referencedRelation: "operateurs"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
       entreprises: {
         Row: {
           adresse: string | null
-          email: string | null
-          forme_juridique: string | null
-          id_nat: string | null
-          nif: string | null
-          province: string | null
-          rccm: string | null
-          sigle: string | null
-          telephone: string | null
-          ville: string | null
           code_connexion: string
           cree_le: string
           devise: string
+          email: string | null
+          forme_juridique: string | null
           fuseau: string
           id: string
+          id_nat: string | null
+          nif: string | null
           nom: string
+          province: string | null
+          rccm: string | null
           seuil_caisse: number
           seuil_cuve_pct: number
+          sigle: string | null
+          telephone: string | null
+          ville: string | null
         }
         ComputedFields: never
         Insert: {
           adresse?: string | null
-          email?: string | null
-          forme_juridique?: string | null
-          id_nat?: string | null
-          nif?: string | null
-          province?: string | null
-          rccm?: string | null
-          sigle?: string | null
-          telephone?: string | null
-          ville?: string | null
           code_connexion?: string
           cree_le?: string
           devise?: string
+          email?: string | null
+          forme_juridique?: string | null
           fuseau?: string
           id?: string
+          id_nat?: string | null
+          nif?: string | null
           nom: string
+          province?: string | null
+          rccm?: string | null
           seuil_caisse?: number
           seuil_cuve_pct?: number
+          sigle?: string | null
+          telephone?: string | null
+          ville?: string | null
         }
         Update: {
           adresse?: string | null
-          email?: string | null
-          forme_juridique?: string | null
-          id_nat?: string | null
-          nif?: string | null
-          province?: string | null
-          rccm?: string | null
-          sigle?: string | null
-          telephone?: string | null
-          ville?: string | null
           code_connexion?: string
           cree_le?: string
           devise?: string
+          email?: string | null
+          forme_juridique?: string | null
           fuseau?: string
           id?: string
+          id_nat?: string | null
+          nif?: string | null
           nom?: string
+          province?: string | null
+          rccm?: string | null
           seuil_caisse?: number
           seuil_cuve_pct?: number
+          sigle?: string | null
+          telephone?: string | null
+          ville?: string | null
         }
         Relationships: []
       }
@@ -600,6 +658,52 @@ export type Database = {
             columns: ["station_id"]
             isOneToOne: false
             referencedRelation: "stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_admin: {
+        Row: {
+          action: string
+          admin_id: string
+          cible: string | null
+          cree_le: string
+          details: NonNullable<Json>
+          entreprise_id: string | null
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_id: string
+          cible?: string | null
+          cree_le?: string
+          details?: NonNullable<Json>
+          entreprise_id?: string | null
+          id?: never
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          cible?: string | null
+          cree_le?: string
+          details?: NonNullable<Json>
+          entreprise_id?: string | null
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_admin_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "admins"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "journal_admin_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
             referencedColumns: ["id"]
           },
         ]
@@ -753,6 +857,7 @@ export type Database = {
         Row: {
           actif: boolean
           cree_le: string
+          derniere_activite: string | null
           entreprise_id: string
           id: string
           matricule: string
@@ -766,6 +871,7 @@ export type Database = {
         Insert: {
           actif?: boolean
           cree_le?: string
+          derniere_activite?: string | null
           entreprise_id: string
           id?: string
           matricule: string
@@ -778,6 +884,7 @@ export type Database = {
         Update: {
           actif?: boolean
           cree_le?: string
+          derniere_activite?: string | null
           entreprise_id?: string
           id?: string
           matricule?: string
@@ -825,6 +932,64 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      paiements: {
+        Row: {
+          cree_le: string
+          devise: string
+          enregistre_par: string | null
+          entreprise_id: string
+          fournisseur: string
+          id: string
+          jours: number | null
+          montant_centimes: number
+          recu_le: string
+          reference: string
+          statut: string
+        }
+        ComputedFields: never
+        Insert: {
+          cree_le?: string
+          devise?: string
+          enregistre_par?: string | null
+          entreprise_id: string
+          fournisseur: string
+          id?: string
+          jours?: number | null
+          montant_centimes: number
+          recu_le?: string
+          reference: string
+          statut?: string
+        }
+        Update: {
+          cree_le?: string
+          devise?: string
+          enregistre_par?: string | null
+          entreprise_id?: string
+          fournisseur?: string
+          id?: string
+          jours?: number | null
+          montant_centimes?: number
+          recu_le?: string
+          reference?: string
+          statut?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paiements_enregistre_par_fkey"
+            columns: ["enregistre_par"]
+            isOneToOne: false
+            referencedRelation: "admins"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "paiements_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pistolets: {
         Row: {
@@ -1528,10 +1693,45 @@ export type Database = {
     }
     Functions: {
       accepter_demande: {
-        Args: { p_demande: string; p_dg_matricule: string; p_dg_user_id: string; p_operateur: string }
+        Args: {
+          p_demande: string
+          p_dg_matricule: string
+          p_dg_user_id: string
+          p_operateur: string
+        }
         Returns: string
       }
+      admin_activer: {
+        Args: {
+          p_admin: string
+          p_devise?: string
+          p_entreprise: string
+          p_fournisseur: string
+          p_jours: number
+          p_montant_centimes: number
+          p_reference: string
+        }
+        Returns: string
+      }
+      admin_changer_plan: {
+        Args: { p_admin: string; p_entreprise: string; p_plan: string }
+        Returns: undefined
+      }
+      admin_prolonger: {
+        Args: {
+          p_admin: string
+          p_entreprise: string
+          p_jours: number
+          p_motif: string
+        }
+        Returns: string
+      }
+      admin_suspendre: {
+        Args: { p_admin: string; p_entreprise: string; p_motif: string }
+        Returns: undefined
+      }
       connexion_autorisee: { Args: { p_identifiant: string }; Returns: boolean }
+      est_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       inscrire_entreprise: {
         Args: {
           p_dg_matricule: string
@@ -1543,6 +1743,7 @@ export type Database = {
         }
         Returns: string
       }
+      noter_activite: { Args: { p_user: string }; Returns: undefined }
       noter_connexion: {
         Args: { p_identifiant: string; p_reussie: boolean }
         Returns: undefined

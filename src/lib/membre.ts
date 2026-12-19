@@ -2,6 +2,8 @@ import "server-only";
 
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { ROLES_DIRECTION, type Membre } from "@/lib/types";
 
@@ -78,7 +80,18 @@ export async function exigerRole(
     redirect("/sans-acces");
   }
   if (!roles.includes(session.membre.role)) redirect(interfaceDuRole(session.membre.role));
+  noterActivite(session.userId);
   return session as Session & { membre: Membre };
+}
+
+// « Dernière activité » vue par l'admin d'Ecarto : notée APRÈS la réponse
+// (n'allonge pas la page), au plus une fois toutes les 5 minutes (la
+// fonction noter_activite, réservée au serveur, ignore les appels rapprochés).
+function noterActivite(userId: string) {
+  if (!cleSecreteConfiguree()) return;
+  after(async () => {
+    await createAdminClient().rpc("noter_activite", { p_user: userId });
+  });
 }
 
 // Liens de navigation de la direction et du tableau général.
