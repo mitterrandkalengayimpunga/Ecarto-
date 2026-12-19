@@ -86,3 +86,82 @@ export async function inscrireEntreprise(
   revalidatePath("/administration");
   return { succes: { entreprise, email, motDePasse } };
 }
+
+export type EtatTraitement = {
+  erreur?: string;
+  ok?: string;
+  succes?: { entreprise: string; email: string; motDePasse: string };
+};
+
+// Accepter une demande déposée sur le site : compte du directeur général
+// (mot de passe provisoire), puis entreprise + membre, tout ou rien.
+export async function accepterDemande(_etat: EtatTraitement, formData: FormData): Promise<EtatTraitement> {
+  const session = await lireSession();
+  if (!session || !(await estOperateur(session.userId))) return { erreur: "Accès réservé à l'équipe Ecarto." };
+  if (!cleSecreteConfiguree()) return { erreur: "Le serveur n'est pas configuré (clé secrète absente)." };
+
+  const id = texte(formData, "id");
+  const matricule = texte(formData, "matricule").toUpperCase();
+  if (!/^[A-Z0-9-]{2,20}$/.test(matricule)) {
+    return { erreur: "Matricule du directeur : 2 à 20 lettres, chiffres ou tirets (ex. DG001)." };
+  }
+
+  const admin = createAdminClient();
+  const { data: d } = await admin
+    .from("demandes_inscription")
+    .select("raison_sociale, dg_nom_complet, dg_email, statut")
+    .eq("id", id)
+    .maybeSingle();
+  if (!d || d.statut !== "en_attente") return { erreur: "Cette demande n'est plus en attente." };
+
+  const motDePasse = motDePasseProvisoire();
+  const { data: cree, error: erreurCompte } = await admin.auth.admin.createUser({
+    email: d.dg_email,
+    password: motDePasse,
+    email_confirm: true,
+    app_metadata: { mot_de_passe_provisoire: true },
+    user_metadata: { nom_complet: d.dg_nom_complet },
+  });
+  if (erreurCompte || !cree.user) {
+    const existe = erreurCompte?.code === "email_exists" || erreurCompte?.status === 422;
+    return { erreur: existe ? "Un compte existe déjà avec l'e-mail du directeur." : "Le compte n'a pas pu être créé." };
+  }
+
+  const { error } = await admin.rpc("accepter_demande", {
+    p_operateur: session.userId,
+    p_demande: id,
+    p_dg_user_id: cree.user.id,
+    p_dg_matricule: matricule,
+  });
+  if (error) {
+    await admin.auth.admin.deleteUser(cree.user.id);
+    return {
+      erreur: error.message.includes("RCCM")
+        ? "Une entreprise avec ce RCCM est déjà inscrite. Rien n'a été créé."
+        : "La demande n'a pas pu être acceptée. Rien n'a été créé.",
+    };
+  }
+
+  revalidatePath("/administration");
+  return { succes: { entreprise: d.raison_sociale, email: d.dg_email, motDePasse } };
+}
+
+export async function refuserDemande(_etat: EtatTraitement, formData: FormData): Promise<EtatTraitement> {
+  const session = await lireSession();
+  if (!session || !(await estOperateur(session.userId))) return { erreur: "Accès réservé à l'équipe Ecarto." };
+  const motif = texte(formData, "motif").slice(0, 500);
+  if (motif.length < 3) return { erreur: "Indiquez le motif du refus." };
+
+  const admin = createAdminClient();
+  const { error, count } = await admin
+    .from("demandes_inscription")
+    .update(
+      { statut: "refusee", motif_refus: motif, traitee_par: session.userId, traitee_le: new Date().toISOString() },
+      { count: "exact" },
+    )
+    .eq("id", texte(formData, "id"))
+    .eq("statut", "en_attente");
+  if (error || !count) return { erreur: "Le refus n'a pas pu être enregistré." };
+  revalidatePath("/administration");
+  return { ok: "Demande refusée." };
+}

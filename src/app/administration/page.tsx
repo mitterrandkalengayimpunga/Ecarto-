@@ -5,6 +5,7 @@ import { estOperateur, lireSession } from "@/lib/membre";
 import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
 import { siteConfig } from "@/config/site";
 import { FormulaireInscription } from "./formulaire";
+import { CarteDemande } from "./demandes";
 
 export const metadata: Metadata = { title: "Espace Ecarto" };
 
@@ -30,6 +31,10 @@ export default async function Administration() {
 
       {cleSecreteConfiguree() ? (
         <>
+          <section className="flex flex-col gap-3">
+            <h2 className="font-semibold">Demandes d&apos;inscription en attente</h2>
+            <ListeDemandes />
+          </section>
           <section className="rounded-xl border border-slate-200 bg-white p-4">
             <FormulaireInscription />
           </section>
@@ -92,6 +97,30 @@ async function ListeClients() {
           </li>
         );
       })}
+    </ul>
+  );
+}
+
+// Demandes déposées depuis le site, à vérifier (RCCM, abonnement) puis accepter.
+async function ListeDemandes() {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("demandes_inscription")
+    .select("*")
+    .eq("statut", "en_attente")
+    .order("cree_le", { ascending: true });
+  if (error) return <p className="text-sm text-ecart">Les demandes n&apos;ont pas pu être chargées.</p>;
+  if (!data.length) return <p className="text-sm text-slate-500">Aucune demande en attente.</p>;
+  const date = new Intl.DateTimeFormat(siteConfig.locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: siteConfig.fuseau,
+  });
+  return (
+    <ul className="flex flex-col gap-3">
+      {data.map((d) => (
+        <CarteDemande key={d.id} d={{ ...d, recue: date.format(new Date(d.cree_le)) }} />
+      ))}
     </ul>
   );
 }

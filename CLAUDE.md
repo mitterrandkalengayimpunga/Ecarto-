@@ -27,6 +27,11 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - `agent_comptable` (subalterne du comptable) : sans station propre, suit en LECTURE SEULE les stations que la direction lui affecte (table `stations_suivies`, fonction `prive.suit_station`). Ne lit ni le journal ni les rapports. Les policies de lecture utilisent `suit_station`, celles d'écriture restent sur `est_direction`.
 - Équipe Ecarto : table `operateurs` (ajout à la main en SQL). Espace `/administration` : inscrit une entreprise cliente et son directeur général (compte créé par le serveur avec la clé secrète, mot de passe provisoire à changer à la première connexion). Un opérateur ne voit aucune donnée de vente.
 
+## Accueil et inscription en ligne (migration 0008)
+- L'accueil (`/`) ouvre un panneau par-dessus la bannière : `?acces=connexion` (pompiste ou bureau) ou `?acces=inscription`. Simples liens, marche sans JavaScript (`src/components/acces/`).
+- Demande d'inscription publique (`src/app/actions/inscription.ts`) : raison sociale, forme juridique, RCCM (obligatoire), Id. Nat., NIF, siège, province, contacts, nombre de stations, offre, directeur général. Enregistrée par le serveur seul dans `demandes_inscription` ; aucun compte créé.
+- L'équipe Ecarto la traite dans `/administration` : accepter (compte du DG + `accepter_demande`, tout ou rien) ou refuser avec un motif. Une seule demande en attente par RCCM ; un RCCM ne s'inscrit qu'une fois.
+
 ## Connexion des pompistes (migration 0007)
 - Pas d'e-mail : code entreprise (`entreprises.code_connexion`, 6 caractères, fixe) + matricule (fixe) + code personnel à 6 chiffres. Lien : `/connexion?entreprise=CODE`.
 - Compte Supabase Auth à adresse technique (`src/lib/pompiste.ts`), jamais d'envoi vers elle. Blocage 15 min après 5 échecs, 24 h après 10 (`connexions_echouees`, fonctions réservées au serveur).

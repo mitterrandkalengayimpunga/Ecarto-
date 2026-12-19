@@ -337,8 +337,115 @@ export type Database = {
           },
         ]
       }
+      demandes_inscription: {
+        Row: {
+          adresse: string
+          cree_le: string
+          dg_email: string
+          dg_nom_complet: string
+          dg_telephone: string
+          email: string
+          entreprise_id: string | null
+          forme_juridique: string
+          id: string
+          id_nat: string | null
+          message: string | null
+          motif_refus: string | null
+          nif: string | null
+          nombre_stations: number
+          offre: string
+          province: string
+          raison_sociale: string
+          rccm: string
+          sigle: string | null
+          statut: Database["public"]["Enums"]["statut_demande"]
+          telephone: string
+          traitee_le: string | null
+          traitee_par: string | null
+          ville: string
+        }
+        ComputedFields: never
+        Insert: {
+          adresse: string
+          cree_le?: string
+          dg_email: string
+          dg_nom_complet: string
+          dg_telephone: string
+          email: string
+          entreprise_id?: string | null
+          forme_juridique: string
+          id?: string
+          id_nat?: string | null
+          message?: string | null
+          motif_refus?: string | null
+          nif?: string | null
+          nombre_stations: number
+          offre: string
+          province: string
+          raison_sociale: string
+          rccm: string
+          sigle?: string | null
+          statut?: Database["public"]["Enums"]["statut_demande"]
+          telephone: string
+          traitee_le?: string | null
+          traitee_par?: string | null
+          ville: string
+        }
+        Update: {
+          adresse?: string
+          cree_le?: string
+          dg_email?: string
+          dg_nom_complet?: string
+          dg_telephone?: string
+          email?: string
+          entreprise_id?: string | null
+          forme_juridique?: string
+          id?: string
+          id_nat?: string | null
+          message?: string | null
+          motif_refus?: string | null
+          nif?: string | null
+          nombre_stations?: number
+          offre?: string
+          province?: string
+          raison_sociale?: string
+          rccm?: string
+          sigle?: string | null
+          statut?: Database["public"]["Enums"]["statut_demande"]
+          telephone?: string
+          traitee_le?: string | null
+          traitee_par?: string | null
+          ville?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demandes_inscription_entreprise_id_fkey"
+            columns: ["entreprise_id"]
+            isOneToOne: false
+            referencedRelation: "entreprises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demandes_inscription_traitee_par_fkey"
+            columns: ["traitee_par"]
+            isOneToOne: false
+            referencedRelation: "operateurs"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       entreprises: {
         Row: {
+          adresse: string | null
+          email: string | null
+          forme_juridique: string | null
+          id_nat: string | null
+          nif: string | null
+          province: string | null
+          rccm: string | null
+          sigle: string | null
+          telephone: string | null
+          ville: string | null
           code_connexion: string
           cree_le: string
           devise: string
@@ -350,6 +457,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          adresse?: string | null
+          email?: string | null
+          forme_juridique?: string | null
+          id_nat?: string | null
+          nif?: string | null
+          province?: string | null
+          rccm?: string | null
+          sigle?: string | null
+          telephone?: string | null
+          ville?: string | null
           code_connexion?: string
           cree_le?: string
           devise?: string
@@ -360,6 +477,16 @@ export type Database = {
           seuil_cuve_pct?: number
         }
         Update: {
+          adresse?: string | null
+          email?: string | null
+          forme_juridique?: string | null
+          id_nat?: string | null
+          nif?: string | null
+          province?: string | null
+          rccm?: string | null
+          sigle?: string | null
+          telephone?: string | null
+          ville?: string | null
           code_connexion?: string
           cree_le?: string
           devise?: string
@@ -1397,6 +1524,10 @@ export type Database = {
       }
     }
     Functions: {
+      accepter_demande: {
+        Args: { p_demande: string; p_dg_matricule: string; p_dg_user_id: string; p_operateur: string }
+        Returns: string
+      }
       connexion_autorisee: { Args: { p_identifiant: string }; Returns: boolean }
       inscrire_entreprise: {
         Args: {
@@ -1431,6 +1562,7 @@ export type Database = {
         | "directeur_general"
         | "agent_comptable"
       statut_correction: "en_attente" | "validee" | "refusee"
+      statut_demande: "en_attente" | "acceptee" | "refusee"
       statut_poste: "ouvert" | "cloture"
       statut_service: "en_cours" | "caisse_rendue"
     }
@@ -1573,6 +1705,7 @@ export const Constants = {
         "agent_comptable",
       ],
       statut_correction: ["en_attente", "validee", "refusee"],
+      statut_demande: ["en_attente", "acceptee", "refusee"],
       statut_poste: ["ouvert", "cloture"],
       statut_service: ["en_cours", "caisse_rendue"],
     },

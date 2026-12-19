@@ -56,3 +56,4 @@ export type LitresReleve = Tables<"litres_releves">;
 export type Operateur = Tables<"operateurs">;
 export type RapportEnvoye = Tables<"rapports_envoyes">;
 export type StationSuivie = Tables<"stations_suivies">;
+export type DemandeInscription = Tables<"demandes_inscription">;
