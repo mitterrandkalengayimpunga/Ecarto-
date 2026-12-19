@@ -341,7 +341,7 @@ export type Database = {
         Row: {
           adresse: string
           cree_le: string
-          dg_email: string
+          dg_email: string | null
           dg_nom_complet: string
           dg_telephone: string
           dg_user_id: string | null
@@ -369,7 +369,7 @@ export type Database = {
         Insert: {
           adresse: string
           cree_le?: string
-          dg_email: string
+          dg_email?: string | null
           dg_nom_complet: string
           dg_telephone: string
           dg_user_id?: string | null

@@ -112,7 +112,7 @@ export async function accepterDemande(_etat: EtatTraitement, formData: FormData)
   const admin = createAdminClient();
   const { data: d } = await admin
     .from("demandes_inscription")
-    .select("raison_sociale, dg_nom_complet, dg_email, statut, dg_user_id")
+    .select("raison_sociale, dg_nom_complet, email, statut, dg_user_id")
     .eq("id", id)
     .maybeSingle();
   if (!d || d.statut !== "en_attente") return { erreur: "Cette demande n'est plus en attente." };
@@ -136,12 +136,12 @@ export async function accepterDemande(_etat: EtatTraitement, formData: FormData)
       };
     }
     revalidatePath("/administration");
-    return { succes: { entreprise: d.raison_sociale, email: d.dg_email } };
+    return { succes: { entreprise: d.raison_sociale, email: d.email } };
   }
 
   const motDePasse = motDePasseProvisoire();
   const { data: cree, error: erreurCompte } = await admin.auth.admin.createUser({
-    email: d.dg_email,
+    email: d.email,
     password: motDePasse,
     email_confirm: true,
     app_metadata: { mot_de_passe_provisoire: true },
@@ -149,7 +149,7 @@ export async function accepterDemande(_etat: EtatTraitement, formData: FormData)
   });
   if (erreurCompte || !cree.user) {
     const existe = erreurCompte?.code === "email_exists" || erreurCompte?.status === 422;
-    return { erreur: existe ? "Un compte existe déjà avec l'e-mail du directeur." : "Le compte n'a pas pu être créé." };
+    return { erreur: existe ? "Un compte existe déjà avec l'e-mail de l'entreprise." : "Le compte n'a pas pu être créé." };
   }
 
   const { error } = await admin.rpc("accepter_demande", {
@@ -168,7 +168,7 @@ export async function accepterDemande(_etat: EtatTraitement, formData: FormData)
   }
 
   revalidatePath("/administration");
-  return { succes: { entreprise: d.raison_sociale, email: d.dg_email, motDePasse } };
+  return { succes: { entreprise: d.raison_sociale, email: d.email, motDePasse } };
 }
 
 export async function refuserDemande(_etat: EtatTraitement, formData: FormData): Promise<EtatTraitement> {

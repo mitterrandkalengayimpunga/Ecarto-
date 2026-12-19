@@ -27,7 +27,7 @@ export type DemandeAffichee = {
   offre: string;
   dg_nom_complet: string;
   dg_telephone: string;
-  dg_email: string;
+  dg_email: string | null;
   message: string | null;
 };
 
@@ -53,8 +53,8 @@ export function CarteDemande({ d }: { d: DemandeAffichee }) {
           </>
         ) : (
           <p className="mt-1">
-            Compte débloqué. Le directeur général se connecte avec <span className="font-mono">{email}</span> et
-            le mot de passe qu&apos;il a choisi lors de la demande.
+            Compte débloqué. L&apos;entreprise se connecte avec <span className="font-mono">{email}</span> et le
+            mot de passe choisi lors de la demande.
           </p>
         )}
       </li>
@@ -88,9 +88,10 @@ export function CarteDemande({ d }: { d: DemandeAffichee }) {
         {ligne("Id. Nat.", d.id_nat)}
         {ligne("NIF", d.nif)}
         {ligne("Siège", `${d.adresse}, ${d.ville} (${d.province})`)}
-        {ligne("Contact", `${d.telephone} · ${d.email}`)}
+        {ligne("Téléphone", d.telephone)}
+        {ligne("Compte (connexion)", d.email)}
         {ligne("Stations", `${d.nombre_stations} · offre ${d.offre === "reseau" ? "Réseau" : "Station"}`)}
-        {ligne("Directeur", `${d.dg_nom_complet} · ${d.dg_telephone} · ${d.dg_email}`)}
+        {ligne("Directeur", [d.dg_nom_complet, d.dg_telephone, d.dg_email].filter(Boolean).join(" · "))}
         {ligne("Message", d.message)}
       </dl>
 

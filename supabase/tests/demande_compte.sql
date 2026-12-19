@@ -51,5 +51,19 @@ delete from auth.users where id = 'c0000000-0000-0000-0000-000000000033';
 select test.egal((select dg_user_id is null from public.demandes_inscription
   where id = 'e2000000-0000-0000-0000-000000000002'), true, 'refus : compte supprimé, la demande reste lisible');
 
+-- 0010 : l'e-mail du directeur est facultatif (le compte est celui de l'entreprise).
+set local role service_role;
+insert into public.demandes_inscription (raison_sociale, forme_juridique, rccm, adresse, ville, province,
+  telephone, email, nombre_stations, offre, dg_nom_complet, dg_telephone)
+values ('Sans Mail SARL', 'SARL', 'CD/KNG/RCCM/24-B-05555', '5, av. Lumumba', 'Kananga', 'Kasaï-Central',
+  '+243 81 555 0000', 'compte@sansmail.cd', 2, 'station', 'Ana Tshala', '+243 99 555 0003');
+select test.egal((select dg_email is null from public.demandes_inscription where rccm = 'CD/KNG/RCCM/24-B-05555'),
+  true, 'demande : e-mail du directeur facultatif');
+select test.refuse($$insert into public.demandes_inscription (raison_sociale, forme_juridique, rccm, adresse,
+  ville, province, telephone, email, nombre_stations, offre, dg_nom_complet, dg_telephone, dg_email)
+  values ('Mauvais Mail', 'SARL', 'CD/KNG/RCCM/24-B-06666', 'av. X 1', 'Kinshasa', 'Kinshasa', '+243 81 000 0000',
+  'x@pk.cd', 2, 'station', 'Jean X', '+243 81 000 0001', 'pas-un-email')$$, 'demande : e-mail du directeur, si donné, bien formé');
+reset role;
+
 \echo 'demande_compte.sql : tous les cas passent.'
 rollback;

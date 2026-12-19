@@ -5,26 +5,29 @@ import { useActionState, useEffect, useState } from "react";
 import { deposerDemande, type EtatDemande } from "@/app/actions/inscription";
 import { criteresMotDePasse, estEmailProfessionnel, FORMES_JURIDIQUES, PROVINCES } from "@/lib/inscription";
 
-const champ =
-  "w-full rounded-lg border bg-white px-3 py-2.5 text-base aria-[invalid=true]:border-ecart aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-ecart/20";
+const ETAPES = [
+  { titre: "Entreprise", champs: ["raison_sociale", "sigle", "forme_juridique", "rccm", "id_nat", "nif"] },
+  {
+    titre: "Siège et activité",
+    champs: [
+      "adresse", "ville", "province", "telephone", "nombre_stations", "offre",
+      "dg_nom_complet", "dg_telephone", "dg_email", "message",
+    ],
+  },
+  { titre: "Compte", champs: ["email", "mot_de_passe", "confirmation", "certification"] },
+] as const;
 
-function Groupe({ titre, numero, children }: { titre: string; numero: number; children: React.ReactNode }) {
-  return (
-    <fieldset className="flex flex-col gap-3">
-      <legend className="mb-1 flex items-center gap-2 font-semibold text-marque">
-        <span className="flex size-6 items-center justify-center rounded-full bg-ambre text-xs font-bold text-marque">
-          {numero}
-        </span>
-        {titre}
-      </legend>
-      {children}
-    </fieldset>
-  );
+function etapeDuChamp(champ?: string): number {
+  const i = ETAPES.findIndex((e) => (e.champs as readonly string[]).includes(champ ?? ""));
+  return i < 0 ? ETAPES.length - 1 : i;
 }
+
+const champ =
+  "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-ambre focus:bg-white focus:ring-2 focus:ring-ambre/30 focus:outline-none aria-[invalid=true]:border-ecart aria-[invalid=true]:bg-red-50/40";
 
 function Libelle({ pour, children, aide }: { pour: string; children: React.ReactNode; aide?: string }) {
   return (
-    <label htmlFor={`demande-${pour}`} className="mb-1 flex flex-col gap-0.5 text-sm font-medium">
+    <label htmlFor={`demande-${pour}`} className="mb-1.5 flex flex-col gap-0.5 text-sm font-medium text-slate-800">
       {children}
       {aide && <span className="text-xs font-normal text-slate-500">{aide}</span>}
     </label>
@@ -36,32 +39,89 @@ function AlerteEmail({ email }: { email: string }) {
   if (!email.includes("@") || !email.split("@")[1]?.includes(".") || estEmailProfessionnel(email)) return null;
   return (
     <span className="mt-1 block text-xs font-medium text-ecart">
-      Adresse personnelle : utilisez celle de l&apos;entreprise (ex. nom@votre-entreprise.cd).
+      Adresse personnelle : utilisez celle de l&apos;entreprise (ex. contact@votre-entreprise.cd).
     </span>
   );
 }
 
-// Demande d'inscription d'une entreprise : identité légale (RCCM…), siège,
-// contacts, activité, directeur général et son mot de passe. Validée ensuite
-// par l'équipe Ecarto.
+// Demande d'inscription d'une entreprise, en 3 étapes :
+// 1. identité légale (RCCM…), 2. siège, activité, directeur général,
+// 3. compte de l'entreprise (e-mail professionnel + mot de passe fort).
+// Validée ensuite par l'équipe Ecarto.
 export function FormulaireDemande({ lienConnexion }: { lienConnexion: string }) {
   const [etat, action, enCours] = useActionState<EtatDemande, FormData>(deposerDemande, {});
-  const v = etat.valeurs ?? {};
   // Mots de passe gardés dans le navigateur seulement (le serveur ne les
   // renvoie jamais) : pas besoin de les retaper après une erreur.
   const [motDePasse, setMotDePasse] = useState("");
   const [confirmation, setConfirmation] = useState("");
+
+  if (etat.envoyee) {
+    return (
+      <div role="status" className="flex flex-col gap-3 rounded-2xl bg-emerald-50 p-5 ring-1 ring-emerald-200">
+        <p className="text-lg font-semibold text-juste">✓ Demande envoyée</p>
+        <p className="text-sm text-slate-700">
+          Merci{etat.envoyee.entreprise ? ` pour ${etat.envoyee.entreprise}` : ""}. L&apos;équipe Ecarto vérifie le
+          RCCM et vous contacte pour activer l&apos;abonnement. Dès la validation, connectez-vous avec l&apos;e-mail
+          de l&apos;entreprise{etat.envoyee.email ? ` (${etat.envoyee.email})` : ""} et le mot de passe choisi.
+        </p>
+        <Link
+          href={lienConnexion}
+          scroll={false}
+          className="flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 font-semibold text-slate-800"
+        >
+          Aller à la connexion
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    // Redessiné à chaque réponse du serveur : les valeurs saisies reviennent
+    // et l'étape du champ en faute s'ouvre.
+    <Etapes
+      key={etat.jeton ?? 0}
+      etat={etat}
+      action={action}
+      enCours={enCours}
+      lienConnexion={lienConnexion}
+      motDePasse={motDePasse}
+      setMotDePasse={setMotDePasse}
+      confirmation={confirmation}
+      setConfirmation={setConfirmation}
+    />
+  );
+}
+
+function Etapes({
+  etat,
+  action,
+  enCours,
+  lienConnexion,
+  motDePasse,
+  setMotDePasse,
+  confirmation,
+  setConfirmation,
+}: {
+  etat: EtatDemande;
+  action: (f: FormData) => void;
+  enCours: boolean;
+  lienConnexion: string;
+  motDePasse: string;
+  setMotDePasse: (v: string) => void;
+  confirmation: string;
+  setConfirmation: (v: string) => void;
+}) {
+  const v = etat.valeurs ?? {};
+  const [etape, setEtape] = useState(() => (etat.jeton ? etapeDuChamp(etat.champ) : 0));
   const [visible, setVisible] = useState(false);
-  const [emailEntreprise, setEmailEntreprise] = useState<string | null>(null);
-  const [emailDg, setEmailDg] = useState<string | null>(null);
-  const emailE = emailEntreprise ?? v.email ?? "";
-  const emailD = emailDg ?? v.dg_email ?? "";
-  const criteres = criteresMotDePasse(motDePasse, emailD);
-  const remplis = criteres.filter((c) => c.ok).length;
-  const force = motDePasse ? remplis / criteres.length : 0;
+  const [email, setEmail] = useState(v.email ?? "");
+  const derniere = etape === ETAPES.length - 1;
+
+  const criteres = criteresMotDePasse(motDePasse, email);
+  const force = motDePasse ? criteres.filter((c) => c.ok).length / criteres.length : 0;
   const libelleForce = !motDePasse ? "" : force === 1 ? "Fort" : force >= 0.67 ? "Moyen" : "Faible";
 
-  // Après une erreur, amener le doigt (et le lecteur d'écran) sur le champ en faute.
+  // Après une erreur du serveur, amener le curseur sur le champ en faute.
   useEffect(() => {
     if (!etat.champ) return;
     const el = document.getElementById(`demande-${etat.champ}`) ?? document.querySelector(`[name="${etat.champ}"]`);
@@ -69,42 +129,69 @@ export function FormulaireDemande({ lienConnexion }: { lienConnexion: string }) 
       el.scrollIntoView({ block: "center" });
       el.focus();
     }
-  }, [etat]);
+  }, [etat.champ]);
 
-  if (etat.envoyee) {
-    return (
-      <div role="status" className="flex flex-col gap-3 rounded-xl bg-green-50 p-5 ring-1 ring-juste/40">
-        <p className="text-lg font-semibold text-juste">✓ Demande envoyée</p>
-        <p className="text-sm text-slate-700">
-          Merci{etat.envoyee.entreprise ? ` pour ${etat.envoyee.entreprise}` : ""}. L&apos;équipe Ecarto vérifie
-          le RCCM et vous contacte pour activer l&apos;abonnement. Dès la validation, le directeur
-          général se connecte avec son e-mail{etat.envoyee.email ? ` (${etat.envoyee.email})` : ""} et
-          le mot de passe choisi.
-        </p>
-      </div>
-    );
+  // Passer à l'étape suivante seulement si les champs de celle-ci sont bons.
+  function continuer(form: HTMLFormElement | null) {
+    const bloc = form?.querySelector(`[data-etape="${etape}"]`);
+    const invalide = bloc ? [...bloc.querySelectorAll("input, select, textarea")].find(
+      (el) => !(el as HTMLInputElement).checkValidity(),
+    ) : undefined;
+    if (invalide) {
+      (invalide as HTMLInputElement).reportValidity();
+      return;
+    }
+    setEtape(etape + 1);
+    bloc?.closest(".overflow-y-auto")?.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // Une propriété par champ : nom, valeur précédente, faute éventuelle.
   const p = (nom: string) => ({
     id: `demande-${nom}`,
     name: nom,
     defaultValue: v[nom] ?? "",
     "aria-invalid": etat.champ === nom ? true : undefined,
-    className: `${champ} border-slate-300`,
+    className: champ,
+  });
+  const bloc = (i: number) => ({
+    "data-etape": i,
+    hidden: etape !== i,
+    className: "flex flex-col gap-4",
   });
 
   return (
-    <form key={etat.jeton ?? 0} action={action} className="flex flex-col gap-6">
+    <form
+      action={action}
+      className="flex flex-col gap-6"
+      onKeyDown={(e) => {
+        // Entrée dans un champ : étape suivante plutôt qu'envoi prématuré.
+        if (e.key === "Enter" && !derniere && (e.target as HTMLElement).tagName === "INPUT") {
+          e.preventDefault();
+          continuer(e.currentTarget);
+        }
+      }}
+    >
       {/* Piège à robots, invisible pour un humain. */}
       <input type="text" name="site_web" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
 
-      <Groupe numero={1} titre="L'entreprise">
+      {/* Progression */}
+      <ol className="grid grid-cols-3 gap-2" aria-label={`Étape ${etape + 1} sur ${ETAPES.length}`}>
+        {ETAPES.map((e, i) => (
+          <li key={e.titre} className="flex flex-col gap-1.5" aria-current={i === etape ? "step" : undefined}>
+            <span className={`h-1.5 rounded-full ${i <= etape ? "bg-ambre" : "bg-slate-200"}`} />
+            <span className={`text-xs ${i === etape ? "font-semibold text-slate-900" : "text-slate-500"}`}>
+              {i + 1}. {e.titre}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      {/* Étape 1 · Entreprise */}
+      <div {...bloc(0)}>
         <div>
           <Libelle pour="raison_sociale">Raison sociale *</Libelle>
-          <input {...p("raison_sociale")} required maxLength={120} placeholder="Pétrole Kasaï SARL" autoComplete="organization" />
+          <input {...p("raison_sociale")} required minLength={2} maxLength={120} placeholder="Pétrole Kasaï SARL" autoComplete="organization" />
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <Libelle pour="sigle">Sigle</Libelle>
             <input {...p("sigle")} maxLength={30} placeholder="PK" />
@@ -122,39 +209,41 @@ export function FormulaireDemande({ lienConnexion }: { lienConnexion: string }) 
           </div>
         </div>
         <div>
-          <Libelle pour="rccm" aide="Numéro du Registre du commerce (RCCM), tel qu'il figure sur l'extrait.">
+          <Libelle pour="rccm" aide="Registre du commerce, tel qu'il figure sur l'extrait.">
             N° RCCM *
           </Libelle>
           <input
             {...p("rccm")}
             required
+            minLength={6}
             maxLength={40}
             placeholder="CD/KNG/RCCM/23-B-01234"
             autoCapitalize="characters"
-            className={`${champ} border-slate-300 font-mono uppercase`}
+            className={`${champ} font-mono uppercase`}
           />
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <Libelle pour="id_nat">Identification nationale (Id. Nat.)</Libelle>
-            <input {...p("id_nat")} maxLength={40} placeholder="01-93-N12345X" className={`${champ} border-slate-300 font-mono uppercase`} />
+            <Libelle pour="id_nat">Id. Nat.</Libelle>
+            <input {...p("id_nat")} maxLength={40} placeholder="01-93-N12345X" className={`${champ} font-mono uppercase`} />
           </div>
           <div>
-            <Libelle pour="nif">Numéro impôt (NIF)</Libelle>
-            <input {...p("nif")} maxLength={40} placeholder="A1234567B" className={`${champ} border-slate-300 font-mono uppercase`} />
+            <Libelle pour="nif">NIF</Libelle>
+            <input {...p("nif")} maxLength={40} placeholder="A1234567B" className={`${champ} font-mono uppercase`} />
           </div>
         </div>
-      </Groupe>
+      </div>
 
-      <Groupe numero={2} titre="Siège et contacts">
+      {/* Étape 2 · Siège, activité, directeur */}
+      <div {...bloc(1)}>
         <div>
           <Libelle pour="adresse">Adresse du siège *</Libelle>
-          <input {...p("adresse")} required maxLength={200} placeholder="12, avenue du Commerce, Gombe" autoComplete="street-address" />
+          <input {...p("adresse")} required minLength={5} maxLength={200} placeholder="12, avenue du Commerce, Gombe" autoComplete="street-address" />
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <Libelle pour="ville">Ville *</Libelle>
-            <input {...p("ville")} required maxLength={60} placeholder="Kinshasa" autoComplete="address-level2" />
+            <input {...p("ville")} required minLength={2} maxLength={60} placeholder="Kinshasa" autoComplete="address-level2" />
           </div>
           <div>
             <Libelle pour="province">Province *</Libelle>
@@ -168,185 +257,198 @@ export function FormulaireDemande({ lienConnexion }: { lienConnexion: string }) 
             </select>
           </div>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <Libelle pour="telephone">Téléphone de l&apos;entreprise *</Libelle>
-            <input {...p("telephone")} type="tel" required placeholder="+243 81 234 5678" autoComplete="tel" />
+            <input {...p("telephone")} type="tel" required pattern="\+?[0-9 ]{6,20}" placeholder="+243 81 234 5678" autoComplete="tel" />
           </div>
-          <div>
-            <Libelle pour="email" aide="Adresse professionnelle, au nom de domaine de l'entreprise.">
-              E-mail de l&apos;entreprise *
-            </Libelle>
-            <input
-              {...p("email")}
-              type="email"
-              required
-              placeholder="contact@entreprise.cd"
-              autoComplete="email"
-              onChange={(e) => setEmailEntreprise(e.target.value)}
-            />
-            <AlerteEmail email={emailE} />
-          </div>
-        </div>
-      </Groupe>
-
-      <Groupe numero={3} titre="Activité et offre">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <Libelle pour="nombre_stations">Nombre de stations *</Libelle>
             <input {...p("nombre_stations")} type="number" inputMode="numeric" min={1} max={500} required placeholder="4" />
           </div>
+        </div>
+        <div>
+          <Libelle pour="offre">Offre souhaitée *</Libelle>
+          <select {...p("offre")} required>
+            <option value="station">Station · 2 à 10 stations</option>
+            <option value="reseau">Réseau · 20 stations et plus</option>
+          </select>
+        </div>
+
+        <p className="mt-2 text-sm font-semibold text-slate-900">Directeur général</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <Libelle pour="offre">Offre souhaitée *</Libelle>
-            <select {...p("offre")} required>
-              <option value="station">Station · 2 à 10 stations</option>
-              <option value="reseau">Réseau · 20 stations et plus</option>
-            </select>
+            <Libelle pour="dg_nom_complet">Nom complet *</Libelle>
+            <input {...p("dg_nom_complet")} required minLength={3} maxLength={100} autoComplete="name" />
+          </div>
+          <div>
+            <Libelle pour="dg_telephone">Téléphone (WhatsApp) *</Libelle>
+            <input {...p("dg_telephone")} type="tel" required pattern="\+?[0-9 ]{6,20}" placeholder="+243 99 111 2222" />
           </div>
         </div>
-      </Groupe>
-
-      <Groupe numero={4} titre="Directeur général">
         <div>
-          <Libelle pour="dg_nom_complet">Nom complet *</Libelle>
-          <input {...p("dg_nom_complet")} required maxLength={100} autoComplete="name" />
-        </div>
-        <div>
-          <Libelle pour="dg_telephone">Téléphone (WhatsApp) *</Libelle>
-          <input {...p("dg_telephone")} type="tel" required placeholder="+243 99 111 2222" />
+          <Libelle pour="dg_email">E-mail du directeur (facultatif)</Libelle>
+          <input {...p("dg_email")} type="email" maxLength={120} placeholder="nom@exemple.com" />
         </div>
         <div>
           <Libelle pour="message">Message (facultatif)</Libelle>
           <textarea {...p("message")} rows={2} maxLength={1000} placeholder="Ex. : nos stations sont à Kinshasa et Matadi." />
         </div>
-      </Groupe>
+      </div>
 
-      <Groupe numero={5} titre="Accès du directeur à Ecarto">
+      {/* Étape 3 · Compte de l'entreprise */}
+      <div {...bloc(2)}>
+        <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
+          Ces identifiants serviront à connecter votre entreprise à Ecarto.
+        </p>
         <div>
-          <Libelle pour="dg_email" aide="E-mail professionnel : il servira d'identifiant de connexion.">
-            E-mail professionnel du directeur *
+          <Libelle pour="email" aide="Au nom de domaine de l'entreprise. Gmail, Yahoo, Outlook… refusés.">
+            E-mail professionnel de l&apos;entreprise *
           </Libelle>
           <input
-            {...p("dg_email")}
+            {...p("email")}
             type="email"
             required
-            placeholder="direction@entreprise.cd"
+            maxLength={120}
+            placeholder="contact@entreprise.cd"
             autoComplete="username"
-            onChange={(e) => setEmailDg(e.target.value)}
+            onChange={(e) => setEmail(e.target.value)}
           />
-          <AlerteEmail email={emailD} />
+          <AlerteEmail email={email} />
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <Libelle pour="mot_de_passe">Mot de passe *</Libelle>
-            <div className="relative">
-              <input
-                id="demande-mot_de_passe"
-                name="mot_de_passe"
-                type={visible ? "text" : "password"}
-                required
-                minLength={12}
-                maxLength={72}
-                autoComplete="new-password"
-                value={motDePasse}
-                onChange={(e) => setMotDePasse(e.target.value)}
-                aria-invalid={etat.champ === "mot_de_passe" ? true : undefined}
-                aria-describedby="demande-criteres"
-                className={`${champ} border-slate-300 pr-20`}
-              />
-              <button
-                type="button"
-                onClick={() => setVisible((x) => !x)}
-                className="absolute inset-y-0 right-0 flex min-w-11 items-center px-3 text-xs font-semibold text-marque"
-                aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-              >
-                {visible ? "Masquer" : "Afficher"}
-              </button>
-            </div>
-          </div>
-          <div>
-            <Libelle pour="confirmation">Confirmer le mot de passe *</Libelle>
+        <div>
+          <Libelle pour="mot_de_passe">Mot de passe *</Libelle>
+          <div className="relative">
             <input
-              id="demande-confirmation"
-              name="confirmation"
+              id="demande-mot_de_passe"
+              name="mot_de_passe"
               type={visible ? "text" : "password"}
-              required
+              required={derniere}
+              minLength={12}
               maxLength={72}
               autoComplete="new-password"
-              value={confirmation}
-              onChange={(e) => setConfirmation(e.target.value)}
-              aria-invalid={etat.champ === "confirmation" || (confirmation && confirmation !== motDePasse) ? true : undefined}
-              className={`${champ} border-slate-300`}
+              value={motDePasse}
+              onChange={(e) => setMotDePasse(e.target.value)}
+              aria-invalid={etat.champ === "mot_de_passe" ? true : undefined}
+              aria-describedby="demande-criteres"
+              className={`${champ} pr-24`}
             />
-            {confirmation && confirmation !== motDePasse && (
-              <span className="mt-1 block text-xs font-medium text-ecart">Les deux saisies diffèrent.</span>
-            )}
+            <button
+              type="button"
+              onClick={() => setVisible((x) => !x)}
+              className="absolute inset-y-0 right-0 flex min-w-11 items-center px-3.5 text-sm font-semibold text-amber-700"
+              aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            >
+              {visible ? "Masquer" : "Afficher"}
+            </button>
           </div>
-        </div>
-
-        {/* Jauge de force et critères, mis à jour pendant la saisie */}
-        <div id="demande-criteres" className="rounded-xl bg-white p-3 ring-1 ring-slate-200" aria-live="polite">
-          <div className="flex items-center gap-3">
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
-              <div
-                className={`h-full rounded-full transition-all ${
-                  force === 1 ? "bg-juste" : force >= 0.67 ? "bg-ambre" : "bg-ecart"
-                }`}
-                style={{ width: `${Math.round(force * 100)}%` }}
-              />
+          {/* Jauge de force et critères, mis à jour pendant la saisie */}
+          <div id="demande-criteres" className="mt-2" aria-live="polite">
+            <div className="flex items-center gap-3">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    force === 1 ? "bg-juste" : force >= 0.67 ? "bg-ambre" : "bg-ecart"
+                  }`}
+                  style={{ width: `${Math.round(force * 100)}%` }}
+                />
+              </div>
+              <span className="w-12 text-right text-xs font-semibold text-slate-600">{libelleForce}</span>
             </div>
-            <span className="w-14 text-right text-xs font-semibold text-slate-600">{libelleForce}</span>
+            <ul className="mt-2 flex flex-wrap gap-1.5 text-xs">
+              {criteres.map((c) => (
+                <li
+                  key={c.cle}
+                  className={`rounded-full px-2.5 py-1 ${c.ok ? "bg-emerald-50 text-juste" : "bg-slate-100 text-slate-500"}`}
+                >
+                  <span aria-hidden>{c.ok ? "✓ " : ""}</span>
+                  {c.texte}
+                  <span className="sr-only">{c.ok ? " : respecté" : " : manquant"}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
-            {criteres.map((c) => (
-              <li key={c.cle} className={c.ok ? "text-juste" : "text-slate-500"}>
-                <span aria-hidden>{c.ok ? "✓" : "○"}</span> {c.texte}
-                <span className="sr-only">{c.ok ? " : respecté" : " : manquant"}</span>
-              </li>
-            ))}
-          </ul>
         </div>
-      </Groupe>
-
-      <label className="flex items-start gap-3 text-sm">
-        <input
-          type="checkbox"
-          name="certification"
-          value="oui"
-          required
-          defaultChecked={v.certification === "oui"}
-          aria-invalid={etat.champ === "certification" ? true : undefined}
-          className="mt-0.5 size-5 shrink-0"
-        />
-        Je certifie que ces informations sont exactes et que je suis autorisé(e) à engager l&apos;entreprise.
-      </label>
+        <div>
+          <Libelle pour="confirmation">Confirmer le mot de passe *</Libelle>
+          <input
+            id="demande-confirmation"
+            name="confirmation"
+            type={visible ? "text" : "password"}
+            required={derniere}
+            maxLength={72}
+            autoComplete="new-password"
+            value={confirmation}
+            onChange={(e) => setConfirmation(e.target.value)}
+            aria-invalid={etat.champ === "confirmation" || (confirmation && confirmation !== motDePasse) ? true : undefined}
+            className={champ}
+          />
+          {confirmation && confirmation !== motDePasse && (
+            <span className="mt-1 block text-xs font-medium text-ecart">Les deux saisies diffèrent.</span>
+          )}
+        </div>
+        <label className="flex items-start gap-3 text-sm text-slate-700">
+          <input
+            type="checkbox"
+            name="certification"
+            value="oui"
+            required={derniere}
+            defaultChecked={v.certification === "oui"}
+            aria-invalid={etat.champ === "certification" ? true : undefined}
+            className="mt-0.5 size-5 shrink-0 accent-amber-500"
+          />
+          Je certifie que ces informations sont exactes et que je suis autorisé(e) à engager l&apos;entreprise.
+        </label>
+      </div>
 
       {etat.erreur && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-ecart">
+        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-ecart ring-1 ring-red-200">
           {etat.erreur}
         </p>
       )}
-      {/* En bas : envoyer la demande, ou aller à la connexion */}
-      <div className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-5 sm:grid-cols-2">
-        <button
-          type="submit"
-          disabled={enCours}
-          className="min-h-12 rounded-xl bg-ambre px-5 font-semibold text-marque shadow-sm hover:brightness-105 disabled:opacity-60"
-        >
-          {enCours ? "Envoi…" : "Envoyer la demande d'inscription"}
-        </button>
+
+      {/* En bas : avancer ou envoyer, puis aller à la connexion */}
+      <div className="flex flex-col gap-3 border-t border-slate-100 pt-5">
+        <div className="flex gap-3">
+          {etape > 0 && (
+            <button
+              type="button"
+              onClick={() => setEtape(etape - 1)}
+              className="min-h-12 rounded-xl border border-slate-300 bg-white px-5 font-semibold text-slate-700"
+            >
+              Retour
+            </button>
+          )}
+          {derniere ? (
+            <button
+              type="submit"
+              disabled={enCours}
+              className="min-h-12 flex-1 rounded-xl bg-ambre px-5 font-semibold text-slate-900 shadow-sm hover:brightness-105 disabled:opacity-60"
+            >
+              {enCours ? "Envoi…" : "Envoyer la demande"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={(e) => continuer(e.currentTarget.form)}
+              className="min-h-12 flex-1 rounded-xl bg-ambre px-5 font-semibold text-slate-900 shadow-sm hover:brightness-105"
+            >
+              Continuer
+            </button>
+          )}
+        </div>
         <Link
           href={lienConnexion}
           scroll={false}
-          className="flex min-h-12 items-center justify-center rounded-xl border-2 border-marque px-5 font-semibold text-marque hover:bg-marque hover:text-white"
+          className="flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 font-semibold text-slate-800 hover:border-ambre hover:bg-amber-50"
         >
           Déjà inscrit ? Se connecter
         </Link>
+        <p className="text-center text-xs text-slate-500">
+          * obligatoire. Le compte reste bloqué jusqu&apos;à la validation. Ecarto ne conserve jamais votre mot de
+          passe en clair.
+        </p>
       </div>
-      <p className="text-xs text-slate-500">
-        * obligatoire. Le compte du directeur reste bloqué tant que l&apos;équipe Ecarto n&apos;a pas validé
-        la demande. Ecarto ne conserve jamais votre mot de passe en clair.
-      </p>
     </form>
   );
 }

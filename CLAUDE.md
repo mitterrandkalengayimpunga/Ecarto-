@@ -30,10 +30,9 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 ## Accueil et inscription en ligne (migration 0008)
 - L'accueil (`/`) ouvre un panneau par-dessus la bannière : `?acces=connexion` (pompiste ou bureau) ou `?acces=inscription`. Simples liens, marche sans JavaScript (`src/components/acces/`).
 - Demande d'inscription publique (`src/app/actions/inscription.ts`) : raison sociale, forme juridique, RCCM (obligatoire), Id. Nat., NIF, siège, province, contacts, nombre de stations, offre, directeur général. Enregistrée par le serveur seul dans `demandes_inscription`.
-- E-mails de l'entreprise et du directeur : professionnels seulement (messageries gratuites refusées, `estEmailProfessionnel` dans `src/lib/inscription.ts`).
-- Le directeur choisit son mot de passe (fort : 12 caractères, majuscule, minuscule, chiffre, symbole ; `criteresMotDePasse`, même règle navigateur et serveur). Migration 0009 : son compte Auth est créé au dépôt mais BLOQUÉ (`ban_duration`), lié par `demandes_inscription.dg_user_id`. Ecarto ne stocke jamais le mot de passe.
+- Compte de connexion = celui de l'ENTREPRISE (migrations 0009, 0010) : e-mail professionnel de l'entreprise (`demandes_inscription.email`, messageries gratuites refusées, `estEmailProfessionnel`) + mot de passe fort choisi à la demande (12 caractères, majuscule, minuscule, chiffre, symbole ; `criteresMotDePasse`, même règle navigateur et serveur). Le compte Auth est créé au dépôt mais BLOQUÉ (`ban_duration`), lié par `dg_user_id` ; à l'acceptation il devient `directeur_general`. Ecarto ne stocke jamais le mot de passe. L'e-mail du directeur est un contact facultatif.
 - L'équipe Ecarto la traite dans `/administration` : accepter (compte débloqué + `accepter_demande`, tout ou rien ; anciennes demandes sans compte : mot de passe provisoire) ou refuser avec un motif (compte bloqué supprimé). Une seule demande en attente par RCCM ; un RCCM ne s'inscrit qu'une fois.
-- Panneau : illustration SVG de station (`src/components/illustration-station.tsx`), boutons connexion/inscription en bas des formulaires.
+- Panneau clair, une colonne, en-tête clair (photo de station prévue, à fournir) ; inscription en 3 étapes (entreprise, siège et activité, compte) ; boutons connexion/inscription en bas.
 
 ## Connexion des pompistes (migration 0007)
 - Pas d'e-mail : code entreprise (`entreprises.code_connexion`, 6 caractères, fixe) + matricule (fixe) + code personnel à 6 chiffres. Lien : `/connexion?entreprise=CODE`.

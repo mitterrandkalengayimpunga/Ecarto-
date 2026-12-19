@@ -31,11 +31,12 @@ function texte(formData: FormData, nom: string, max = 200): string {
   return String(formData.get(nom) ?? "").trim().replace(/\s+/g, " ").slice(0, max);
 }
 
-// Demande d'inscription déposée depuis le site public. Le directeur choisit
-// son mot de passe : son compte est créé tout de suite mais BLOQUÉ. Ecarto
-// ne garde jamais le mot de passe (Supabase Auth le chiffre). L'équipe
-// Ecarto vérifie le RCCM et l'abonnement puis accepte (compte débloqué,
-// entreprise créée) ou refuse (compte supprimé).
+// Demande d'inscription déposée depuis le site public. L'entreprise choisit
+// le mot de passe de SON compte (e-mail professionnel de l'entreprise) : le
+// compte est créé tout de suite mais BLOQUÉ. Ecarto ne garde jamais le mot
+// de passe (Supabase Auth le chiffre). L'équipe Ecarto vérifie le RCCM et
+// l'abonnement puis accepte (compte débloqué, entreprise créée) ou refuse
+// (compte supprimé). L'e-mail du directeur n'est qu'un contact.
 export async function deposerDemande(etat: EtatDemande, formData: FormData): Promise<EtatDemande> {
   return { ...(await traiterDemande(etat, formData)), jeton: (etat.jeton ?? 0) + 1 };
 }
@@ -60,7 +61,7 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
     offre: texte(formData, "offre", 10),
     dg_nom_complet: texte(formData, "dg_nom_complet", 100),
     dg_telephone: texte(formData, "dg_telephone", 20),
-    dg_email: texte(formData, "dg_email", 120).toLowerCase(),
+    dg_email: texte(formData, "dg_email", 120).toLowerCase() || null,
     message: texte(formData, "message", 1000) || null,
   };
 
@@ -82,16 +83,14 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
   if (!FORMAT_TELEPHONE.test(d.telephone)) return faute("telephone", "Téléphone de l'entreprise invalide (ex. +243 81 234 5678).");
   if (!FORMAT_EMAIL.test(d.email)) return faute("email", "E-mail de l'entreprise invalide.");
   if (!estEmailProfessionnel(d.email))
-    return faute("email", "Utilisez l'adresse professionnelle de l'entreprise (pas Gmail, Yahoo, Outlook…).");
+    return faute("email", "E-mail professionnel de l'entreprise exigé (pas Gmail, Yahoo, Outlook…).");
   if (!Number.isInteger(d.nombre_stations) || d.nombre_stations < 1 || d.nombre_stations > 500)
     return faute("nombre_stations", "Nombre de stations : entre 1 et 500.");
   if (d.offre !== "station" && d.offre !== "reseau") return faute("offre", "Choisissez une offre.");
   if (d.dg_nom_complet.length < 3) return faute("dg_nom_complet", "Indiquez le nom du directeur général.");
   if (!FORMAT_TELEPHONE.test(d.dg_telephone)) return faute("dg_telephone", "Téléphone du directeur invalide.");
-  if (!FORMAT_EMAIL.test(d.dg_email)) return faute("dg_email", "E-mail du directeur invalide.");
-  if (!estEmailProfessionnel(d.dg_email))
-    return faute("dg_email", "E-mail professionnel exigé pour le directeur (pas Gmail, Yahoo, Outlook…).");
-  if (!motDePasseFort(motDePasse, d.dg_email))
+  if (d.dg_email && !FORMAT_EMAIL.test(d.dg_email)) return faute("dg_email", "E-mail du directeur invalide.");
+  if (!motDePasseFort(motDePasse, d.email))
     return faute("mot_de_passe", "Mot de passe trop faible : suivez les critères affichés sous le champ.");
   if (confirmation !== motDePasse) return faute("confirmation", "Les deux mots de passe ne sont pas identiques.");
   if (formData.get("certification") !== "oui")
@@ -117,9 +116,10 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
     .eq("statut", "en_attente");
   if (enCoursRccm) return faute("rccm", "Une demande pour ce RCCM est déjà en cours de traitement.");
 
-  // Compte du directeur, bloqué jusqu'à la validation.
+  // Compte de l'entreprise (son e-mail professionnel), bloqué jusqu'à la
+  // validation. À l'acceptation, il devient le directeur général.
   const { data: cree, error: erreurCompte } = await admin.auth.admin.createUser({
-    email: d.dg_email,
+    email: d.email,
     password: motDePasse,
     email_confirm: true,
     ban_duration: BLOCAGE_EN_ATTENTE,
@@ -127,7 +127,7 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
   });
   if (erreurCompte || !cree.user) {
     const existe = erreurCompte?.code === "email_exists" || erreurCompte?.status === 422;
-    if (existe) return faute("dg_email", "Un compte Ecarto existe déjà avec cet e-mail. Connectez-vous ou utilisez une autre adresse.");
+    if (existe) return faute("email", "Un compte Ecarto existe déjà avec cet e-mail. Connectez-vous ou utilisez une autre adresse.");
     if (erreurCompte?.code === "weak_password")
       return faute("mot_de_passe", "Mot de passe refusé car trop courant. Choisissez-en un autre.");
     return { erreur: "La demande n'a pas pu être enregistrée. Réessayez dans un instant.", valeurs };
@@ -142,5 +142,5 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
     }
     return { erreur: "La demande n'a pas pu être enregistrée. Vérifiez les champs et réessayez.", valeurs };
   }
-  return { envoyee: { entreprise: d.raison_sociale, email: d.dg_email } };
+  return { envoyee: { entreprise: d.raison_sociale, email: d.email } };
 }
