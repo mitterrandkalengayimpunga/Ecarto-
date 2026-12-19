@@ -36,17 +36,27 @@ export function CarteDemande({ d }: { d: DemandeAffichee }) {
   const [etatNon, refuser, refusEnCours] = useActionState<EtatTraitement, FormData>(refuserDemande, {});
 
   if (etatOk.succes) {
+    const { entreprise, email, motDePasse } = etatOk.succes;
     return (
       <li role="status" className="rounded-xl border border-juste bg-green-50 p-4 text-sm">
-        <p className="font-semibold text-juste">« {etatOk.succes.entreprise} » est inscrite.</p>
-        <p className="mt-1">Remettez ces identifiants au directeur général :</p>
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-          <dt className="text-slate-500">E-mail</dt>
-          <dd className="font-mono">{etatOk.succes.email}</dd>
-          <dt className="text-slate-500">Mot de passe provisoire</dt>
-          <dd className="font-mono text-lg font-bold tracking-wider">{etatOk.succes.motDePasse}</dd>
-        </dl>
-        <p className="mt-2 text-xs text-slate-600">Ce mot de passe ne sera plus affiché.</p>
+        <p className="font-semibold text-juste">« {entreprise} » est inscrite.</p>
+        {motDePasse ? (
+          <>
+            <p className="mt-1">Remettez ces identifiants au directeur général :</p>
+            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+              <dt className="text-slate-500">E-mail</dt>
+              <dd className="font-mono">{email}</dd>
+              <dt className="text-slate-500">Mot de passe provisoire</dt>
+              <dd className="font-mono text-lg font-bold tracking-wider">{motDePasse}</dd>
+            </dl>
+            <p className="mt-2 text-xs text-slate-600">Ce mot de passe ne sera plus affiché.</p>
+          </>
+        ) : (
+          <p className="mt-1">
+            Compte débloqué. Le directeur général se connecte avec <span className="font-mono">{email}</span> et
+            le mot de passe qu&apos;il a choisi lors de la demande.
+          </p>
+        )}
       </li>
     );
   }

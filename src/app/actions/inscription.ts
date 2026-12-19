@@ -2,12 +2,19 @@
 
 import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
 import {
+  estEmailProfessionnel,
   FORMAT_EMAIL,
   FORMAT_RCCM,
   FORMAT_TELEPHONE,
   FORMES_JURIDIQUES,
+  motDePasseFort,
   PROVINCES,
 } from "@/lib/inscription";
+
+// Compte du directeur bloqué jusqu'à la validation par l'équipe Ecarto
+// (100 ans : débloqué explicitement à l'acceptation).
+const BLOCAGE_EN_ATTENTE = "876000h";
+const CHAMPS_SECRETS = new Set(["mot_de_passe", "confirmation"]);
 
 export type EtatDemande = {
   erreur?: string;
@@ -15,16 +22,25 @@ export type EtatDemande = {
   envoyee?: { entreprise: string; email: string };
   // Ce qui a été saisi, pour le remettre dans le formulaire après une erreur.
   valeurs?: Record<string, string>;
+  // Change à chaque réponse : le formulaire est redessiné avec les valeurs
+  // (React vide sinon les listes déroulantes après l'envoi).
+  jeton?: number;
 };
 
 function texte(formData: FormData, nom: string, max = 200): string {
   return String(formData.get(nom) ?? "").trim().replace(/\s+/g, " ").slice(0, max);
 }
 
-// Demande d'inscription déposée depuis le site public. Aucun compte n'est
-// créé ici : l'équipe Ecarto vérifie le RCCM et l'abonnement, puis accepte
-// la demande dans son espace (création de l'entreprise et du directeur).
-export async function deposerDemande(_etat: EtatDemande, formData: FormData): Promise<EtatDemande> {
+// Demande d'inscription déposée depuis le site public. Le directeur choisit
+// son mot de passe : son compte est créé tout de suite mais BLOQUÉ. Ecarto
+// ne garde jamais le mot de passe (Supabase Auth le chiffre). L'équipe
+// Ecarto vérifie le RCCM et l'abonnement puis accepte (compte débloqué,
+// entreprise créée) ou refuse (compte supprimé).
+export async function deposerDemande(etat: EtatDemande, formData: FormData): Promise<EtatDemande> {
+  return { ...(await traiterDemande(etat, formData)), jeton: (etat.jeton ?? 0) + 1 };
+}
+
+async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<EtatDemande> {
   // Piège à robots : champ invisible pour un humain.
   if (texte(formData, "site_web")) return { envoyee: { entreprise: "", email: "" } };
 
@@ -49,7 +65,11 @@ export async function deposerDemande(_etat: EtatDemande, formData: FormData): Pr
   };
 
   const valeurs: Record<string, string> = {};
-  for (const [k, v] of formData.entries()) if (typeof v === "string" && !k.startsWith("$")) valeurs[k] = v;
+  // Les mots de passe ne sont jamais renvoyés au navigateur.
+  for (const [k, v] of formData.entries())
+    if (typeof v === "string" && !k.startsWith("$") && !CHAMPS_SECRETS.has(k)) valeurs[k] = v;
+  const motDePasse = String(formData.get("mot_de_passe") ?? "");
+  const confirmation = String(formData.get("confirmation") ?? "");
   const faute = (champ: string, erreur: string): EtatDemande => ({ champ, erreur, valeurs });
   if (d.raison_sociale.length < 2) return faute("raison_sociale", "Indiquez la raison sociale.");
   if (!(FORMES_JURIDIQUES as readonly string[]).includes(d.forme_juridique))
@@ -61,12 +81,19 @@ export async function deposerDemande(_etat: EtatDemande, formData: FormData): Pr
   if (!(PROVINCES as readonly string[]).includes(d.province)) return faute("province", "Choisissez la province.");
   if (!FORMAT_TELEPHONE.test(d.telephone)) return faute("telephone", "Téléphone de l'entreprise invalide (ex. +243 81 234 5678).");
   if (!FORMAT_EMAIL.test(d.email)) return faute("email", "E-mail de l'entreprise invalide.");
+  if (!estEmailProfessionnel(d.email))
+    return faute("email", "Utilisez l'adresse professionnelle de l'entreprise (pas Gmail, Yahoo, Outlook…).");
   if (!Number.isInteger(d.nombre_stations) || d.nombre_stations < 1 || d.nombre_stations > 500)
     return faute("nombre_stations", "Nombre de stations : entre 1 et 500.");
   if (d.offre !== "station" && d.offre !== "reseau") return faute("offre", "Choisissez une offre.");
   if (d.dg_nom_complet.length < 3) return faute("dg_nom_complet", "Indiquez le nom du directeur général.");
   if (!FORMAT_TELEPHONE.test(d.dg_telephone)) return faute("dg_telephone", "Téléphone du directeur invalide.");
   if (!FORMAT_EMAIL.test(d.dg_email)) return faute("dg_email", "E-mail du directeur invalide.");
+  if (!estEmailProfessionnel(d.dg_email))
+    return faute("dg_email", "E-mail professionnel exigé pour le directeur (pas Gmail, Yahoo, Outlook…).");
+  if (!motDePasseFort(motDePasse, d.dg_email))
+    return faute("mot_de_passe", "Mot de passe trop faible : suivez les critères affichés sous le champ.");
+  if (confirmation !== motDePasse) return faute("confirmation", "Les deux mots de passe ne sont pas identiques.");
   if (formData.get("certification") !== "oui")
     return faute("certification", "Cochez la case pour certifier les informations.");
 
@@ -82,8 +109,34 @@ export async function deposerDemande(_etat: EtatDemande, formData: FormData): Pr
     .gte("cree_le", new Date(Date.now() - 3600_000).toISOString());
   if ((count ?? 0) >= 30) return { erreur: "Trop de demandes en ce moment. Réessayez dans une heure.", valeurs };
 
-  const { error } = await admin.from("demandes_inscription").insert(d);
+  // Demande déjà en cours pour ce RCCM : rien à créer.
+  const { count: enCoursRccm } = await admin
+    .from("demandes_inscription")
+    .select("id", { count: "exact", head: true })
+    .eq("rccm", d.rccm)
+    .eq("statut", "en_attente");
+  if (enCoursRccm) return faute("rccm", "Une demande pour ce RCCM est déjà en cours de traitement.");
+
+  // Compte du directeur, bloqué jusqu'à la validation.
+  const { data: cree, error: erreurCompte } = await admin.auth.admin.createUser({
+    email: d.dg_email,
+    password: motDePasse,
+    email_confirm: true,
+    ban_duration: BLOCAGE_EN_ATTENTE,
+    user_metadata: { nom_complet: d.dg_nom_complet },
+  });
+  if (erreurCompte || !cree.user) {
+    const existe = erreurCompte?.code === "email_exists" || erreurCompte?.status === 422;
+    if (existe) return faute("dg_email", "Un compte Ecarto existe déjà avec cet e-mail. Connectez-vous ou utilisez une autre adresse.");
+    if (erreurCompte?.code === "weak_password")
+      return faute("mot_de_passe", "Mot de passe refusé car trop courant. Choisissez-en un autre.");
+    return { erreur: "La demande n'a pas pu être enregistrée. Réessayez dans un instant.", valeurs };
+  }
+
+  const { error } = await admin.from("demandes_inscription").insert({ ...d, dg_user_id: cree.user.id });
   if (error) {
+    // Pas de compte sans demande.
+    await admin.auth.admin.deleteUser(cree.user.id);
     if (error.code === "23505") {
       return faute("rccm", "Une demande pour ce RCCM est déjà en cours de traitement.");
     }

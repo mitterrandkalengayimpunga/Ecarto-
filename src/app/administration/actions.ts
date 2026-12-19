@@ -90,11 +90,14 @@ export async function inscrireEntreprise(
 export type EtatTraitement = {
   erreur?: string;
   ok?: string;
-  succes?: { entreprise: string; email: string; motDePasse: string };
+  // motDePasse absent : le directeur a choisi le sien à la demande.
+  succes?: { entreprise: string; email: string; motDePasse?: string };
 };
 
-// Accepter une demande déposée sur le site : compte du directeur général
-// (mot de passe provisoire), puis entreprise + membre, tout ou rien.
+// Accepter une demande déposée sur le site, tout ou rien :
+// - demande récente : le compte du directeur existe déjà (mot de passe
+//   choisi par lui, compte bloqué) → débloqué puis rattaché ;
+// - demande ancienne (avant 0009) : compte créé ici, mot de passe provisoire.
 export async function accepterDemande(_etat: EtatTraitement, formData: FormData): Promise<EtatTraitement> {
   const session = await lireSession();
   if (!session || !(await estOperateur(session.userId))) return { erreur: "Accès réservé à l'équipe Ecarto." };
@@ -109,10 +112,32 @@ export async function accepterDemande(_etat: EtatTraitement, formData: FormData)
   const admin = createAdminClient();
   const { data: d } = await admin
     .from("demandes_inscription")
-    .select("raison_sociale, dg_nom_complet, dg_email, statut")
+    .select("raison_sociale, dg_nom_complet, dg_email, statut, dg_user_id")
     .eq("id", id)
     .maybeSingle();
   if (!d || d.statut !== "en_attente") return { erreur: "Cette demande n'est plus en attente." };
+
+  if (d.dg_user_id) {
+    const { error: erreurDeblocage } = await admin.auth.admin.updateUserById(d.dg_user_id, { ban_duration: "none" });
+    if (erreurDeblocage) return { erreur: "Le compte du directeur n'a pas pu être débloqué. Rien n'a été créé." };
+    const { error } = await admin.rpc("accepter_demande", {
+      p_operateur: session.userId,
+      p_demande: id,
+      p_dg_user_id: d.dg_user_id,
+      p_dg_matricule: matricule,
+    });
+    if (error) {
+      // Revenir en arrière : le compte reste bloqué.
+      await admin.auth.admin.updateUserById(d.dg_user_id, { ban_duration: "876000h" });
+      return {
+        erreur: error.message.includes("RCCM")
+          ? "Une entreprise avec ce RCCM est déjà inscrite. Rien n'a été créé."
+          : "La demande n'a pas pu être acceptée. Rien n'a été créé.",
+      };
+    }
+    revalidatePath("/administration");
+    return { succes: { entreprise: d.raison_sociale, email: d.dg_email } };
+  }
 
   const motDePasse = motDePasseProvisoire();
   const { data: cree, error: erreurCompte } = await admin.auth.admin.createUser({
@@ -153,15 +178,16 @@ export async function refuserDemande(_etat: EtatTraitement, formData: FormData):
   if (motif.length < 3) return { erreur: "Indiquez le motif du refus." };
 
   const admin = createAdminClient();
-  const { error, count } = await admin
+  const { data: refusees, error } = await admin
     .from("demandes_inscription")
-    .update(
-      { statut: "refusee", motif_refus: motif, traitee_par: session.userId, traitee_le: new Date().toISOString() },
-      { count: "exact" },
-    )
+    .update({ statut: "refusee", motif_refus: motif, traitee_par: session.userId, traitee_le: new Date().toISOString() })
     .eq("id", texte(formData, "id"))
-    .eq("statut", "en_attente");
-  if (error || !count) return { erreur: "Le refus n'a pas pu être enregistré." };
+    .eq("statut", "en_attente")
+    .select("dg_user_id");
+  if (error || !refusees?.length) return { erreur: "Le refus n'a pas pu être enregistré." };
+  // Le compte bloqué du directeur n'a plus de raison d'être.
+  const compte = refusees[0].dg_user_id;
+  if (compte) await admin.auth.admin.deleteUser(compte);
   revalidatePath("/administration");
   return { ok: "Demande refusée." };
 }

@@ -30,6 +30,11 @@ export async function seConnecter(
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password: motDePasse });
+  // Compte bloqué = demande d'inscription pas encore validée (on dit
+  // seulement qu'une demande attend, aucune donnée de l'entreprise).
+  if (error?.code === "user_banned") {
+    return { erreur: "Votre demande d'inscription est en cours de validation par l'équipe Ecarto." };
+  }
   // Message volontairement vague : ne pas dire si le compte existe.
   if (error) return { erreur: "Identifiants incorrects." };
 

@@ -29,8 +29,11 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 
 ## Accueil et inscription en ligne (migration 0008)
 - L'accueil (`/`) ouvre un panneau par-dessus la bannière : `?acces=connexion` (pompiste ou bureau) ou `?acces=inscription`. Simples liens, marche sans JavaScript (`src/components/acces/`).
-- Demande d'inscription publique (`src/app/actions/inscription.ts`) : raison sociale, forme juridique, RCCM (obligatoire), Id. Nat., NIF, siège, province, contacts, nombre de stations, offre, directeur général. Enregistrée par le serveur seul dans `demandes_inscription` ; aucun compte créé.
-- L'équipe Ecarto la traite dans `/administration` : accepter (compte du DG + `accepter_demande`, tout ou rien) ou refuser avec un motif. Une seule demande en attente par RCCM ; un RCCM ne s'inscrit qu'une fois.
+- Demande d'inscription publique (`src/app/actions/inscription.ts`) : raison sociale, forme juridique, RCCM (obligatoire), Id. Nat., NIF, siège, province, contacts, nombre de stations, offre, directeur général. Enregistrée par le serveur seul dans `demandes_inscription`.
+- E-mails de l'entreprise et du directeur : professionnels seulement (messageries gratuites refusées, `estEmailProfessionnel` dans `src/lib/inscription.ts`).
+- Le directeur choisit son mot de passe (fort : 12 caractères, majuscule, minuscule, chiffre, symbole ; `criteresMotDePasse`, même règle navigateur et serveur). Migration 0009 : son compte Auth est créé au dépôt mais BLOQUÉ (`ban_duration`), lié par `demandes_inscription.dg_user_id`. Ecarto ne stocke jamais le mot de passe.
+- L'équipe Ecarto la traite dans `/administration` : accepter (compte débloqué + `accepter_demande`, tout ou rien ; anciennes demandes sans compte : mot de passe provisoire) ou refuser avec un motif (compte bloqué supprimé). Une seule demande en attente par RCCM ; un RCCM ne s'inscrit qu'une fois.
+- Panneau : illustration SVG de station (`src/components/illustration-station.tsx`), boutons connexion/inscription en bas des formulaires.
 
 ## Connexion des pompistes (migration 0007)
 - Pas d'e-mail : code entreprise (`entreprises.code_connexion`, 6 caractères, fixe) + matricule (fixe) + code personnel à 6 chiffres. Lien : `/connexion?entreprise=CODE`.
