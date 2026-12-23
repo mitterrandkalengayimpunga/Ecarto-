@@ -68,7 +68,7 @@ export function EnDirect() {
         : "Direct interrompu · rechargez la page";
 
   return (
-    <p role="status" className="flex items-center gap-2 text-xs text-slate-500">
+    <p role="status" className="inline-flex h-8 w-fit items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600">
       <span
         aria-hidden
         className={`inline-block size-2 rounded-full ${

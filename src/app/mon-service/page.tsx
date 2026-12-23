@@ -17,7 +17,7 @@ export default async function MonService() {
   const enCours = j.services.some((s) => s.statut === "en_cours");
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 py-5 sm:px-6 sm:py-6">
       <EnTete titre="Mon service" sousTitre={`${membre.nom_complet} · ${membre.matricule}`} />
 
       <Section titre="Aujourd’hui">
