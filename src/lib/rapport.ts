@@ -3,6 +3,7 @@ import "server-only";
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { siteConfig } from "@/config/site";
 import type { PeriodePoste, Produit } from "@/lib/types";
+import { accord, nombreDe } from "@/lib/formats";
 
 // Le rapport du soir (cahier des charges, fonction 3) : ventes par produit,
 // écarts par station et par vendeur, postes non clôturés.
@@ -74,7 +75,7 @@ export function aujourdhuiAKinshasa(maintenant = new Date()): string {
 }
 
 function verifier<T>(r: { data: T | null; error: { message: string } | null }, quoi: string): T {
-  if (r.error) throw new Error(`Lecture impossible (${quoi}) : ${r.error.message}`);
+  if (r.error) throw new Error(`Lecture impossible (${quoi}) : ${r.error.message}`);
   return r.data as T;
 }
 
@@ -206,7 +207,7 @@ function ecartLitres(l: number): string {
 function ecartCuveTexte(s: LigneStation): string {
   if (s.postesSansJauge === s.postes) return "jauge manquante";
   const base = ecartLitres(s.ecartCuve);
-  return s.postesSansJauge ? `${base} (jauge manquante sur ${s.postesSansJauge} poste(s))` : base;
+  return s.postesSansJauge ? `${base} (jauge manquante sur ${nombreDe(s.postesSansJauge, "poste")})` : base;
 }
 function ecartFrancs(f: number): string {
   if (f === 0) return "juste";
@@ -223,7 +224,7 @@ function echapper(s: string): string {
 
 export function sujetRapport(r: Rapport): string {
   const alertes = r.stations.filter((s) => s.alerte).length;
-  const etat = r.postes === 0 ? "aucun poste saisi" : alertes ? `${alertes} station(s) en alerte` : "aucune alerte";
+  const etat = r.postes === 0 ? "aucun poste saisi" : alertes ? `${nombreDe(alertes, "station")} en alerte` : "aucune alerte";
   return `${r.entreprise} · rapport du ${dateLongue(r.date)} · ${etat}`;
 }
 
@@ -233,20 +234,20 @@ export function rapportTexte(r: Rapport, lien: string): string {
     "",
   ];
   if (r.postes === 0) {
-    lignes.push("Aucun poste n'a été saisi aujourd'hui.");
+    lignes.push("Aucun poste n’a été saisi aujourd’hui.");
   } else {
     lignes.push(`Ventes : ${litresTexte(r.totalLitres)}, ${francsTexte(r.totalAttendu)} attendus, ${francsTexte(r.totalEncaisse)} encaissés.`);
-    for (const p of r.ventesParProduit) lignes.push(`  ${LIBELLES_PRODUITS[p.produit]} : ${litresTexte(p.litres)}`);
-    lignes.push("", "Écarts par station :");
+    for (const p of r.ventesParProduit) lignes.push(`  ${LIBELLES_PRODUITS[p.produit]} : ${litresTexte(p.litres)}`);
+    lignes.push("", "Écarts par station :");
     for (const s of r.stations) {
       lignes.push(
-        `  ${s.alerte ? "⚠ " : ""}${s.station} : cuve ${ecartCuveTexte(s)} · caisse ${ecartFrancs(s.ecartCaisse)}`,
+        `  ${s.alerte ? "⚠ " : ""}${s.station} : cuve ${ecartCuveTexte(s)} · caisse ${ecartFrancs(s.ecartCaisse)}`,
       );
     }
     if (r.vendeurs.length) {
-      lignes.push("", "Écarts de caisse par vendeur :");
+      lignes.push("", "Écarts de caisse par vendeur :");
       for (const v of r.vendeurs) {
-        lignes.push(`  ${v.auDelaDuSeuil ? "⚠ " : ""}${v.vendeur} (${v.station}, ${LIBELLES_PERIODES[v.periode]}) : ${ecartFrancs(v.ecartCaisse)}`);
+        lignes.push(`  ${v.auDelaDuSeuil ? "⚠ " : ""}${v.vendeur} (${v.station}, ${LIBELLES_PERIODES[v.periode]}) : ${ecartFrancs(v.ecartCaisse)}`);
       }
     }
     lignes.push("", `Postes non clôturés : ${r.nonClotures}`);
@@ -265,16 +266,16 @@ export function rapportHtml(r: Rapport, lien: string): string {
 
   let corps: string;
   if (r.postes === 0) {
-    corps = `<p style="color:${gris}">Aucun poste n'a été saisi aujourd'hui.</p>`;
+    corps = `<p style="color:${gris}">Aucun poste n’a été saisi aujourd’hui.</p>`;
   } else {
     const produits = r.ventesParProduit
-      .map((p) => `${LIBELLES_PRODUITS[p.produit]} : <b>${litresTexte(p.litres)}</b>`)
+      .map((p) => `${LIBELLES_PRODUITS[p.produit]} : <b>${litresTexte(p.litres)}</b>`)
       .join(" · ");
 
     const stations = r.stations
       .map(
         (s) => `<tr>
-          <td style="${td}">${s.alerte ? `<span style="color:${rouge}">⚠</span> ` : ""}<b>${echapper(s.station)}</b><br><span style="color:${gris};font-size:12px">${s.postes} poste(s)${s.nonClotures ? `, ${s.nonClotures} non clôturé(s)` : ""}</span></td>
+          <td style="${td}">${s.alerte ? `<span style="color:${rouge}">⚠</span> ` : ""}<b>${echapper(s.station)}</b><br><span style="color:${gris};font-size:12px">${nombreDe(s.postes, "poste")}${s.nonClotures ? `, ${s.nonClotures} non ${accord(s.nonClotures, "clôturé")}` : ""}</span></td>
           <td style="${td}">${litresTexte(s.litres)}</td>
           <td style="${td}color:${s.postesSansJauge === s.postes ? gris : couleur(s.ecartCuve)}">${ecartCuveTexte(s)}</td>
           <td style="${td}color:${couleur(s.ecartCaisse)}">${ecartFrancs(s.ecartCaisse)}</td>
@@ -308,7 +309,7 @@ export function rapportHtml(r: Rapport, lien: string): string {
         ${stations}
       </table>
       ${vendeurs}
-      <p style="margin-top:16px;color:${r.nonClotures ? rouge : vert}">Postes non clôturés : <b>${r.nonClotures}</b></p>`;
+      <p style="margin-top:16px;color:${r.nonClotures ? rouge : vert}">Postes non clôturés : <b>${r.nonClotures}</b></p>`;
   }
 
   return `<!doctype html><html lang="fr"><body style="margin:0;background:#f8fafc;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#0f172a">

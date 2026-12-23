@@ -39,10 +39,10 @@ export function CarteDemande({ d }: { d: DemandeAffichee }) {
     const { entreprise, email, motDePasse } = etatOk.succes;
     return (
       <li role="status" className="rounded-xl border border-juste bg-green-50 p-4 text-sm">
-        <p className="font-semibold text-juste">« {entreprise} » est inscrite.</p>
+        <p className="font-semibold text-juste">« {entreprise}   » est inscrite.</p>
         {motDePasse ? (
           <>
-            <p className="mt-1">Remettez ces identifiants au directeur général :</p>
+            <p className="mt-1">Remettez ces identifiants au directeur général :</p>
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
               <dt className="text-slate-500">E-mail</dt>
               <dd className="font-mono">{email}</dd>
@@ -53,7 +53,7 @@ export function CarteDemande({ d }: { d: DemandeAffichee }) {
           </>
         ) : (
           <p className="mt-1">
-            Compte débloqué. L&apos;entreprise se connecte avec <span className="font-mono">{email}</span> et le
+            Compte débloqué. L’entreprise se connecte avec <span className="font-mono">{email}</span> et le
             mot de passe choisi lors de la demande.
           </p>
         )}

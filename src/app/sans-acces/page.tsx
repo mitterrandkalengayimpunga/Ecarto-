@@ -9,7 +9,7 @@ export default function SansAcces() {
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 px-6 py-12 text-center">
       <h1 className="text-xl font-bold">Compte sans accès</h1>
       <p className="text-sm text-slate-500">
-        Ce compte n&apos;est rattaché à aucune station, ou il a été désactivé. Contactez la
+        Ce compte n’est rattaché à aucune station, ou il a été désactivé. Contactez la
         direction de votre entreprise.
       </p>
       <form action={seDeconnecter}>

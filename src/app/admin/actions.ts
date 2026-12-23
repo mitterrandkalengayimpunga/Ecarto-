@@ -15,8 +15,8 @@ function texte(f: FormData, nom: string, max = 200): string {
 // revérifie encore (les fonctions admin_* refusent un non-admin).
 async function preparer(): Promise<{ admin: ReturnType<typeof createAdminClient>; userId: string } | EtatAction> {
   const userId = await adminConnecte();
-  if (!userId) return { erreur: "Action réservée à l'admin d'Ecarto." };
-  if (!cleSecreteConfiguree()) return { erreur: "Clé secrète Supabase absente sur le serveur : rien n'a été fait." };
+  if (!userId) return { erreur: "Action réservée à l’admin d’Ecarto." };
+  if (!cleSecreteConfiguree()) return { erreur: "Clé secrète Supabase absente sur le serveur : rien n’a été fait." };
   return { admin: createAdminClient(), userId };
 }
 
@@ -27,7 +27,7 @@ function rafraichir(entreprise: string) {
 
 function messageErreur(message: string, defaut: string): string {
   if (message.includes("paiements_fournisseur_reference_key")) return "Cette référence de paiement a déjà été utilisée.";
-  if (message.includes("Réservé à un admin")) return "Action réservée à l'admin d'Ecarto.";
+  if (message.includes("Réservé à un admin")) return "Action réservée à l’admin d’Ecarto.";
   if (message.includes("suspendu se réactive")) return "Un abonnement suspendu se réactive avec un paiement (Activer 30 jours).";
   return defaut;
 }
@@ -52,9 +52,9 @@ export async function activer(_e: EtatAction, f: FormData): Promise<EtatAction> 
     p_montant_centimes: Math.round(montant * 100),
     p_devise: "USD",
   });
-  if (error) return { erreur: messageErreur(error.message, "L'activation a échoué. Rien n'a été enregistré.") };
+  if (error) return { erreur: messageErreur(error.message, "L’activation a échoué. Rien n’a été enregistré.") };
   rafraichir(entreprise);
-  return { ok: `Abonnement actif jusqu'au ${new Date(fin as string).toLocaleDateString("fr-FR")}.` };
+  return { ok: `Abonnement actif jusqu’au ${new Date(fin as string).toLocaleDateString("fr-FR")}.` };
 }
 
 export async function prolonger(_e: EtatAction, f: FormData): Promise<EtatAction> {
@@ -71,7 +71,7 @@ export async function prolonger(_e: EtatAction, f: FormData): Promise<EtatAction
   });
   if (error) return { erreur: messageErreur(error.message, "La prolongation a échoué.") };
   rafraichir(entreprise);
-  return { ok: `Prolongé jusqu'au ${new Date(fin as string).toLocaleDateString("fr-FR")}.` };
+  return { ok: `Prolongé jusqu’au ${new Date(fin as string).toLocaleDateString("fr-FR")}.` };
 }
 
 export async function changerPlan(_e: EtatAction, f: FormData): Promise<EtatAction> {
@@ -83,7 +83,7 @@ export async function changerPlan(_e: EtatAction, f: FormData): Promise<EtatActi
   const { error } = await p.admin.rpc("admin_changer_plan", { p_admin: p.userId, p_entreprise: entreprise, p_plan: plan });
   if (error) return { erreur: messageErreur(error.message, "Le changement de plan a échoué.") };
   rafraichir(entreprise);
-  return { ok: `Plan changé : ${PLANS[plan].nom}.` };
+  return { ok: `Plan changé : ${PLANS[plan].nom}.` };
 }
 
 export async function suspendre(_e: EtatAction, f: FormData): Promise<EtatAction> {

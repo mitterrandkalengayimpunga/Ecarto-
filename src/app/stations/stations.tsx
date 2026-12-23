@@ -62,7 +62,7 @@ function LigneStation({ station }: { station: Station }) {
         <form
           action={action}
           onSubmit={(e) => {
-            if (!confirm(`Supprimer la station « ${station.nom} » ?`)) e.preventDefault();
+            if (!confirm(`Supprimer la station « ${station.nom} » ?`)) e.preventDefault();
           }}
         >
           <input type="hidden" name="id" value={station.id} />
@@ -82,7 +82,7 @@ function LigneStation({ station }: { station: Station }) {
 
 export function ListeStations({ stations }: { stations: Station[] }) {
   if (stations.length === 0) {
-    return <p className="text-slate-500">Aucune station pour l&apos;instant.</p>;
+    return <p className="text-slate-500">Aucune station pour l’instant.</p>;
   }
   return (
     <ul className="divide-y divide-slate-200">

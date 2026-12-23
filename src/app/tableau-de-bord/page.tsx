@@ -28,7 +28,7 @@ export default async function TableauGeneral() {
 
   const perimetre = suivies
     ? suivies.length > 0
-      ? `Stations suivies : ${suivies.map((s) => s.nom).join(", ")}`
+      ? `Stations suivies : ${suivies.map((s) => s.nom).join(", ")}`
       : null
     : "Toutes les stations";
 
@@ -59,7 +59,7 @@ export default async function TableauGeneral() {
         <Section titre="Activité des stations">
           <Carte titre="Dernières saisies" sousTitre="Chefs de site et pompistes, en direct">
             {activite.length === 0 ? (
-              <p className="text-sm text-slate-500">Aucune activité pour l&apos;instant.</p>
+              <p className="text-sm text-slate-500">Aucune activité pour l’instant.</p>
             ) : (
               <ol className="divide-y divide-slate-100">
                 {activite.map((a) => (

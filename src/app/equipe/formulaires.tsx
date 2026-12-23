@@ -134,7 +134,7 @@ export function FormulaireMembre({ stations }: { stations: StationCourte[] }) {
         {role === "agent_comptable" && (
           <fieldset className="flex flex-col gap-1 text-sm">
             <legend className="mb-1 font-medium">Stations suivies</legend>
-            {stations.length === 0 && <p className="text-slate-500">Ajoutez d&apos;abord une station.</p>}
+            {stations.length === 0 && <p className="text-slate-500">Ajoutez d’abord une station.</p>}
             {stations.map((s) => (
               <label key={s.id} className="flex items-center gap-2 py-1">
                 <input type="checkbox" name="stations_suivies" value={s.id} className="size-5" />
@@ -236,7 +236,7 @@ export function ActionsTerrain({
           <form
             action={demanderCode}
             onSubmit={(e) => {
-              if (!confirm("Créer un nouveau code ? L'ancien ne marchera plus.")) e.preventDefault();
+              if (!confirm("Créer un nouveau code ? L’ancien ne fonctionnera plus.")) e.preventDefault();
             }}
           >
             <input type="hidden" name="id" value={id} />
@@ -270,7 +270,7 @@ export function StationsAgent({
     <div className="mt-2 flex flex-col gap-2">
       <ul className="flex flex-wrap gap-2">
         {suivies.length === 0 && (
-          <li className="text-sm text-ecart">Aucune station : cet agent ne voit rien.</li>
+          <li className="text-sm text-ecart">Aucune station : cet agent ne voit rien.</li>
         )}
         {suivies.map((s) => (
           <li key={s.id}>
@@ -319,7 +319,7 @@ export function BoutonActif({ id, nom, actif }: { id: string; nom: string; actif
     <form
       action={action}
       onSubmit={(e) => {
-        if (actif && !confirm(`Désactiver ${nom} ? Il ou elle ne verra plus rien.`)) e.preventDefault();
+        if (actif && !confirm(`Désactiver ${nom} ? Il ou elle ne verra plus rien.`)) e.preventDefault();
       }}
       className="flex flex-col items-end gap-1"
     >

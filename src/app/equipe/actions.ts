@@ -49,7 +49,7 @@ export async function ajouterMembre(_etat: EtatEquipe, formData: FormData): Prom
   const moi = await direction();
   if (!moi) return { erreur: "Accès réservé à la direction." };
   if (!cleSecreteConfiguree()) {
-    return { erreur: "Le serveur n'est pas configuré (clé secrète absente). Voir .env.example." };
+    return { erreur: "Le serveur n’est pas configuré (clé secrète absente). Voir .env.example." };
   }
 
   const role = texte(formData, "role") as RoleMembre;
@@ -67,10 +67,10 @@ export async function ajouterMembre(_etat: EtatEquipe, formData: FormData): Prom
   }
   if (!pompiste && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erreur: "Adresse e-mail invalide." };
   if (!/^[A-Z0-9-]{2,20}$/.test(matricule)) {
-    return { erreur: "Matricule : 2 à 20 lettres, chiffres ou tirets (ex. CPT002)." };
+    return { erreur: "Matricule : 2 à 20 lettres, chiffres ou tirets (ex. CPT002)." };
   }
   if (telephone && !/^\+?[0-9 ]{6,20}$/.test(telephone)) {
-    return { erreur: "Téléphone : chiffres et espaces, avec + au début (ex. +243 81 234 5678)." };
+    return { erreur: "Téléphone : chiffres et espaces, avec + au début (ex. +243 81 234 5678)." };
   }
   const terrain = role === "chef_site" || pompiste;
   if (terrain && !station) return { erreur: "Choisissez la station." };
@@ -111,7 +111,7 @@ export async function ajouterMembre(_etat: EtatEquipe, formData: FormData): Prom
         ? pompiste
           ? `Un compte existe déjà pour le matricule ${matricule}.`
           : "Un compte existe déjà avec cet e-mail."
-        : "Le compte n'a pas pu être créé.",
+        : "Le compte n’a pas pu être créé.",
     };
   }
 
@@ -131,7 +131,7 @@ export async function ajouterMembre(_etat: EtatEquipe, formData: FormData): Prom
     .single();
   if (erreurMembre || !membre) {
     await admin.auth.admin.deleteUser(cree.user.id);
-    return { erreur: "Le membre n'a pas pu être ajouté. Rien n'a été créé." };
+    return { erreur: "Le membre n’a pas pu être ajouté. Rien n’a été créé." };
   }
 
   // 3. Les stations que suit un agent comptable.
@@ -144,11 +144,11 @@ export async function ajouterMembre(_etat: EtatEquipe, formData: FormData): Prom
         station_id,
       })),
     );
-    if (error) avertissement = " Les stations n'ont pas pu être affectées : réessayez ci-dessous.";
+    if (error) avertissement = " Les stations n’ont pas pu être affectées : réessayez ci-dessous.";
   }
 
   revalidatePath("/equipe");
-  const ok = `${nomComplet} ajouté(e) comme ${LIBELLES_ROLES[role].toLowerCase()}.${avertissement}`;
+  const ok = `Compte créé pour ${nomComplet} (${LIBELLES_ROLES[role].toLowerCase()}).${avertissement}`;
   if (pompiste) {
     return { ok, pompiste: { nom: nomComplet, entreprise: entreprise.code_connexion, matricule, code } };
   }
@@ -168,7 +168,7 @@ export async function affecterStation(_etat: EtatEquipe, formData: FormData): Pr
     .insert({ entreprise_id: moi.entreprise_id, membre_id: membreId, station_id: stationId });
   if (error) {
     return {
-      erreur: error.code === "23505" ? "Cette station est déjà suivie." : "La station n'a pas pu être affectée.",
+      erreur: error.code === "23505" ? "Cette station est déjà suivie." : "La station n’a pas pu être affectée.",
     };
   }
   revalidatePath("/equipe");
@@ -183,7 +183,7 @@ export async function retirerStation(_etat: EtatEquipe, formData: FormData): Pro
     .from("stations_suivies")
     .delete({ count: "exact" })
     .eq("id", texte(formData, "id"));
-  if (error || !count) return { erreur: "La station n'a pas pu être retirée." };
+  if (error || !count) return { erreur: "La station n’a pas pu être retirée." };
   revalidatePath("/equipe");
   return { ok: "Station retirée." };
 }
@@ -204,20 +204,20 @@ export async function changerActif(_etat: EtatEquipe, formData: FormData): Promi
   if (error) {
     return {
       erreur: error.message.includes("au moins un membre actif de la direction")
-        ? "L'entreprise doit garder au moins un membre actif de la direction."
-        : "Le changement n'a pas pu être enregistré.",
+        ? "L’entreprise doit garder au moins un membre actif de la direction."
+        : "Le changement n’a pas pu être enregistré.",
     };
   }
   if (!count) return { erreur: "Membre introuvable." };
   revalidatePath("/equipe");
-  return { ok: actif ? "Membre réactivé." : "Membre désactivé : il ne peut plus rien voir." };
+  return { ok: actif ? "Membre réactivé." : "Membre désactivé : il ne peut plus rien voir." };
 }
 
 // Nouveau code provisoire pour un pompiste qui l'a oublié (ou bloqué).
 export async function nouveauCode(_etat: EtatEquipe, formData: FormData): Promise<EtatEquipe> {
   const moi = await direction();
   if (!moi) return { erreur: "Accès réservé à la direction." };
-  if (!cleSecreteConfiguree()) return { erreur: "Le serveur n'est pas configuré (clé secrète absente)." };
+  if (!cleSecreteConfiguree()) return { erreur: "Le serveur n’est pas configuré (clé secrète absente)." };
 
   // Lu au nom de la direction : la RLS ne rend que les membres de son entreprise.
   const supabase = await createClient();
@@ -233,7 +233,7 @@ export async function nouveauCode(_etat: EtatEquipe, formData: FormData): Promis
     password: motDePassePompiste(entreprise.code_connexion, code),
     app_metadata: { mot_de_passe_provisoire: true },
   });
-  if (error) return { erreur: "Le code n'a pas pu être changé." };
+  if (error) return { erreur: "Le code n’a pas pu être changé." };
   // Lève un éventuel blocage après des essais ratés.
   await admin.rpc("noter_connexion", {
     p_identifiant: identifiantPompiste(entreprise.code_connexion, membre.matricule),
@@ -260,7 +260,7 @@ export async function changerStation(_etat: EtatEquipe, formData: FormData): Pro
     .update({ station_id: texte(formData, "station_id") }, { count: "exact" })
     .eq("id", texte(formData, "id"))
     .in("role", ["vendeur", "chef_site"]);
-  if (error || !count) return { erreur: "La station n'a pas pu être changée." };
+  if (error || !count) return { erreur: "La station n’a pas pu être changée." };
   revalidatePath("/equipe");
   return { ok: "Station changée." };
 }

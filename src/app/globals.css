@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
-/* Polices du système : rien à télécharger, rapide sur un Android d'entrée de gamme. */
+/* Police Geist (servie par le site, voir layout.tsx) ; police du système en secours. */
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   /* Marque : bleu nuit (confiance, chiffres) et ambre (carburant). */
   --color-marque: #0b2545;
   --color-marque-clair: #13315c;
@@ -16,6 +20,18 @@
 body {
   background: var(--color-fond);
   color: #0f172a;
+  /* Typographie : ligatures et crénage, chiffres alignés dans les tableaux. */
+  font-feature-settings: "liga" 1, "kern" 1;
+  text-rendering: optimizeLegibility;
+}
+
+/* Titres : lignes équilibrées ; paragraphes sans mot seul en fin. */
+h1, h2, h3 {
+  text-wrap: balance;
+  letter-spacing: -0.015em;
+}
+p {
+  text-wrap: pretty;
 }
 
 /* Champs et boutons assez grands pour un doigt (48 px). */

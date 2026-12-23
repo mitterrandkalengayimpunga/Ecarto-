@@ -3,11 +3,12 @@ import { EnTetePage, EtatVide, Section } from "@/components/admin/ui";
 import { chargerJournal } from "@/lib/admin/donnees";
 import { exigerAdmin } from "@/lib/admin/porte";
 import { LIBELLES_ACTIONS } from "@/lib/admin/abonnement";
+import { boutonPrincipal, champ } from "@/components/admin/styles";
+import { Search, ScrollText, SlidersHorizontal } from "lucide-react";
+import { nombreDe } from "@/lib/formats";
 
 export const metadata = { title: "Journal · Admin" };
 
-const champ =
-  "min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-marque focus:ring-2 focus:ring-marque/20 focus:outline-none";
 const premier = (v: string | string[] | undefined) => ((Array.isArray(v) ? v[0] : v) ?? "").trim();
 const sansAccents = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
@@ -22,13 +23,14 @@ export default async function Journal({ searchParams }: PageProps<"/admin/journa
   );
 
   return (
-    <div className="flex flex-col gap-5">
-      <EnTetePage titre="Journal" description="Chaque action admin, avec qui, quand et quoi. Ce journal ne se modifie ni ne s'efface." />
+    <div className="flex flex-col gap-6">
+      <EnTetePage surtitre="Contrôle" titre="Journal" description="Chaque action admin, avec qui, quand et quoi. Ce journal ne se modifie ni ne s’efface." />
 
-      <form method="get" className="grid gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-[1fr_auto_auto]">
-        <label>
+      <form method="get" className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_13rem_auto]">
+        <label className="relative">
           <span className="sr-only">Rechercher</span>
-          <input type="search" name="q" defaultValue={q} placeholder="Entreprise, référence, admin" className={`${champ} w-full`} />
+          <Search size={16} strokeWidth={1.75} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" aria-hidden />
+          <input type="search" name="q" defaultValue={q} placeholder="Entreprise, référence, admin…" className={`${champ} w-full pl-9`} />
         </label>
         <label>
           <span className="sr-only">Action</span>
@@ -41,17 +43,19 @@ export default async function Journal({ searchParams }: PageProps<"/admin/journa
             ))}
           </select>
         </label>
-        <button type="submit" className="min-h-10 rounded-lg bg-marque px-4 text-sm font-semibold text-white hover:bg-marque/90">
+        <button type="submit" className={boutonPrincipal}>
+          <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden />
           Filtrer
         </button>
       </form>
 
-      <Section titre={`${lignes.length} action${lignes.length > 1 ? "s" : ""}${tout.length === 500 ? " (500 dernières)" : ""}`}>
+      <Section titre={`${nombreDe(lignes.length, "action")}${tout.length === 500 ? " (500 dernières)" : ""}`} description="Les plus récentes en premier">
         {lignes.length ? (
           <ListeJournal lignes={lignes} />
         ) : (
           <EtatVide
-            texte={tout.length ? "Aucune action ne correspond à ces filtres." : "Aucune action admin pour l'instant : activations, prolongations, changements de plan et suspensions s'inscriront ici."}
+            Icone={ScrollText}
+            texte={tout.length ? "Aucune action ne correspond à ces filtres." : "Aucune action admin pour l’instant : activations, prolongations, changements de plan et suspensions s’inscriront ici."}
             lien={tout.length ? { href: "/admin/journal", libelle: "Effacer les filtres" } : undefined}
           />
         )}

@@ -26,3 +26,11 @@ export async function exigerAdmin(): Promise<string> {
   if (!userId) notFound();
   return userId;
 }
+
+// E-mail du compte admin connecté (affiché en bas de la barre latérale).
+export const emailAdmin = cache(async (): Promise<string | null> => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const email = data?.claims?.email;
+  return typeof email === "string" ? email : null;
+});

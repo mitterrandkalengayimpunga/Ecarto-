@@ -33,10 +33,10 @@ export async function ajouterStation(
   const { error } = await supabase
     .from("stations")
     .insert({ entreprise_id: acces.membre.entreprise_id, nom, ville, adresse });
-  if (error) return { erreur: "La station n'a pas pu être ajoutée." };
+  if (error) return { erreur: "La station n’a pas pu être ajoutée." };
 
   revalidatePath("/stations");
-  return { ok: `Station « ${nom} » ajoutée.` };
+  return { ok: `Station « ${nom} » ajoutée.` };
 }
 
 export async function supprimerStation(
@@ -58,10 +58,10 @@ export async function supprimerStation(
     if (error.code === "23503") {
       return {
         erreur:
-          "Cette station a des cuves, des pistolets, des membres ou un historique : elle ne peut pas être supprimée.",
+          "Cette station a des cuves, des pistolets, des membres ou un historique : elle ne peut pas être supprimée.",
       };
     }
-    return { erreur: "La station n'a pas pu être supprimée." };
+    return { erreur: "La station n’a pas pu être supprimée." };
   }
   if (!count) return { erreur: "Station introuvable." };
 

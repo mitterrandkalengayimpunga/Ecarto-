@@ -26,14 +26,14 @@ export async function seConnecter(
 ): Promise<EtatConnexion> {
   const email = String(formData.get("email") ?? "").trim();
   const motDePasse = String(formData.get("mot_de_passe") ?? "");
-  if (!email || !motDePasse) return { erreur: "Saisissez l'e-mail et le mot de passe." };
+  if (!email || !motDePasse) return { erreur: "Saisissez l’e-mail et le mot de passe." };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password: motDePasse });
   // Compte bloqué = demande d'inscription pas encore validée (on dit
   // seulement qu'une demande attend, aucune donnée de l'entreprise).
   if (error?.code === "user_banned") {
-    return { erreur: "Votre demande d'inscription est en cours de validation par l'équipe Ecarto." };
+    return { erreur: "Votre demande d’inscription est en cours de validation par l’équipe Ecarto." };
   }
   // Message volontairement vague : ne pas dire si le compte existe.
   if (error) return { erreur: "Identifiants incorrects." };
@@ -50,19 +50,19 @@ export async function seConnecterPompiste(
   const entreprise = String(formData.get("entreprise") ?? "").trim().toUpperCase();
   const matricule = String(formData.get("matricule") ?? "").trim().toUpperCase();
   const code = String(formData.get("code") ?? "").trim();
-  if (!FORMAT_CODE_ENTREPRISE.test(entreprise)) return { erreur: "Code entreprise : 6 caractères." };
+  if (!FORMAT_CODE_ENTREPRISE.test(entreprise)) return { erreur: "Code entreprise : 6 caractères." };
   if (!FORMAT_MATRICULE.test(matricule)) return { erreur: "Matricule invalide." };
-  if (!FORMAT_CODE_PERSONNEL.test(code)) return { erreur: "Le code personnel a 6 chiffres." };
-  if (!cleSecreteConfiguree()) return { erreur: "Connexion des pompistes indisponible : serveur non configuré." };
+  if (!FORMAT_CODE_PERSONNEL.test(code)) return { erreur: "Le code personnel compte 6 chiffres." };
+  if (!cleSecreteConfiguree()) return { erreur: "Connexion des pompistes indisponible : serveur non configuré." };
 
   const admin = createAdminClient();
   const identifiant = identifiantPompiste(entreprise, matricule);
   const { data: autorisee, error: erreurVerrou } = await admin.rpc("connexion_autorisee", {
     p_identifiant: identifiant,
   });
-  if (erreurVerrou) return { erreur: "Connexion impossible pour l'instant. Réessayez." };
+  if (erreurVerrou) return { erreur: "Connexion impossible pour l’instant. Réessayez." };
   if (!autorisee) {
-    return { erreur: "Trop d'essais. Réessayez plus tard ou demandez un nouveau code à la direction." };
+    return { erreur: "Trop d’essais. Réessayez plus tard ou demandez un nouveau code à la direction." };
   }
 
   const supabase = await createClient();

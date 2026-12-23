@@ -20,7 +20,7 @@ export function FormulaireMotDePasse({ pompiste = false }: { pompiste?: boolean 
         <input name="nouveau" type="password" autoComplete="new-password" required className={champ} {...attributs} />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
-        Encore une fois
+        Confirmation
         <input name="confirmation" type="password" autoComplete="new-password" required className={champ} {...attributs} />
       </label>
       {etat.erreur && (

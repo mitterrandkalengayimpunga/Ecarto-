@@ -43,17 +43,17 @@ export default async function Equipe() {
         <section className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
           <h2 className="font-semibold">Connexion des pompistes</h2>
           <p className="mt-1 text-slate-600">
-            Code entreprise : <span className="font-mono text-base font-bold tracking-widest">{code}</span>
+            Code entreprise : <span className="font-mono text-base font-bold tracking-widest">{code}</span>
           </p>
           <p className="mt-1 text-slate-600">
-            Lien à ouvrir sur le téléphone de la station :{" "}
+            Lien à ouvrir sur le téléphone de la station :{" "}
             <span className="font-mono break-all">/connexion?entreprise={code}</span>
           </p>
         </section>
       )}
 
       {erreur ? (
-        <p className="text-sm text-ecart">L&apos;équipe n&apos;a pas pu être chargée.</p>
+        <p className="text-sm text-ecart">L’équipe n’a pas pu être chargée.</p>
       ) : (
         GROUPES.map((g) => {
           const liste = (membres.data ?? []).filter((m) => g.roles.includes(m.role));
@@ -63,7 +63,7 @@ export default async function Equipe() {
                 {g.titre} <span className="font-normal text-slate-500">({liste.length})</span>
               </h2>
               {liste.length === 0 ? (
-                <p className="text-sm text-slate-500">Personne pour l&apos;instant.</p>
+                <p className="text-sm text-slate-500">Personne pour l’instant.</p>
               ) : (
                 <ul className="divide-y divide-slate-200">
                   {liste.map((m) => (

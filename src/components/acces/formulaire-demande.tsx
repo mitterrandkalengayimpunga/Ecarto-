@@ -39,7 +39,7 @@ function AlerteEmail({ email }: { email: string }) {
   if (!email.includes("@") || !email.split("@")[1]?.includes(".") || estEmailProfessionnel(email)) return null;
   return (
     <span className="mt-1 block text-xs font-medium text-ecart">
-      Adresse personnelle : utilisez celle de l&apos;entreprise (ex. contact@votre-entreprise.cd).
+      Adresse personnelle : utilisez celle de l’entreprise (ex. contact@votre-entreprise.cd).
     </span>
   );
 }
@@ -60,9 +60,9 @@ export function FormulaireDemande({ lienConnexion }: { lienConnexion: string }) 
       <div role="status" className="flex flex-col gap-3 rounded-2xl bg-emerald-50 p-5 ring-1 ring-emerald-200">
         <p className="text-lg font-semibold text-juste">✓ Demande envoyée</p>
         <p className="text-sm text-slate-700">
-          Merci{etat.envoyee.entreprise ? ` pour ${etat.envoyee.entreprise}` : ""}. L&apos;équipe Ecarto vérifie le
-          RCCM et vous contacte pour activer l&apos;abonnement. Dès la validation, connectez-vous avec l&apos;e-mail
-          de l&apos;entreprise{etat.envoyee.email ? ` (${etat.envoyee.email})` : ""} et le mot de passe choisi.
+          Merci{etat.envoyee.entreprise ? ` pour ${etat.envoyee.entreprise}` : ""}. L’équipe Ecarto vérifie le
+          RCCM et vous contacte pour activer l’abonnement. Dès la validation, connectez-vous avec l’e-mail
+          de l’entreprise{etat.envoyee.email ? ` (${etat.envoyee.email})` : ""} et le mot de passe choisi.
         </p>
         <Link
           href={lienConnexion}
@@ -209,7 +209,7 @@ function Etapes({
           </div>
         </div>
         <div>
-          <Libelle pour="rccm" aide="Registre du commerce, tel qu'il figure sur l'extrait.">
+          <Libelle pour="rccm" aide="Registre du commerce, tel qu’il figure sur l’extrait.">
             N° RCCM *
           </Libelle>
           <input
@@ -259,7 +259,7 @@ function Etapes({
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <Libelle pour="telephone">Téléphone de l&apos;entreprise *</Libelle>
+            <Libelle pour="telephone">Téléphone de l’entreprise *</Libelle>
             <input {...p("telephone")} type="tel" required pattern="\+?[0-9 ]{6,20}" placeholder="+243 81 234 5678" autoComplete="tel" />
           </div>
           <div>
@@ -292,7 +292,7 @@ function Etapes({
         </div>
         <div>
           <Libelle pour="message">Message (facultatif)</Libelle>
-          <textarea {...p("message")} rows={2} maxLength={1000} placeholder="Ex. : nos stations sont à Kinshasa et Matadi." />
+          <textarea {...p("message")} rows={2} maxLength={1000} placeholder="Ex. : nos stations sont à Kinshasa et Matadi." />
         </div>
       </div>
 
@@ -302,8 +302,8 @@ function Etapes({
           Ces identifiants serviront à connecter votre entreprise à Ecarto.
         </p>
         <div>
-          <Libelle pour="email" aide="Au nom de domaine de l'entreprise. Gmail, Yahoo, Outlook… refusés.">
-            E-mail professionnel de l&apos;entreprise *
+          <Libelle pour="email" aide="Au nom de domaine de l’entreprise. Gmail, Yahoo, Outlook… refusés.">
+            E-mail professionnel de l’entreprise *
           </Libelle>
           <input
             {...p("email")}
@@ -363,7 +363,7 @@ function Etapes({
                 >
                   <span aria-hidden>{c.ok ? "✓ " : ""}</span>
                   {c.texte}
-                  <span className="sr-only">{c.ok ? " : respecté" : " : manquant"}</span>
+                  <span className="sr-only">{c.ok ? " : respecté" : " : manquant"}</span>
                 </li>
               ))}
             </ul>
@@ -397,7 +397,7 @@ function Etapes({
             aria-invalid={etat.champ === "certification" ? true : undefined}
             className="mt-0.5 size-5 shrink-0 accent-amber-500"
           />
-          Je certifie que ces informations sont exactes et que je suis autorisé(e) à engager l&apos;entreprise.
+          Je certifie que ces informations sont exactes et que je suis autorisé(e) à engager l’entreprise.
         </label>
       </div>
 
@@ -442,10 +442,10 @@ function Etapes({
           scroll={false}
           className="flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 font-semibold text-slate-800 hover:border-ambre hover:bg-amber-50"
         >
-          Déjà inscrit ? Se connecter
+          Entreprise déjà inscrite ? Se connecter
         </Link>
         <p className="text-center text-xs text-slate-500">
-          * obligatoire. Le compte reste bloqué jusqu&apos;à la validation. Ecarto ne conserve jamais votre mot de
+          * obligatoire. Le compte reste bloqué jusqu’à la validation. Ecarto ne conserve jamais votre mot de
           passe en clair.
         </p>
       </div>

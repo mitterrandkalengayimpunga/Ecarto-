@@ -17,7 +17,7 @@ export function cleSecreteConfiguree(): boolean {
 
 export function createAdminClient() {
   const cle = process.env.SUPABASE_SECRET_KEY;
-  if (!cle) throw new Error("SUPABASE_SECRET_KEY manque (variables d'environnement du serveur).");
+  if (!cle) throw new Error("SUPABASE_SECRET_KEY manque (variables d’environnement du serveur).");
   return createClient<Database>(supabaseUrl(), cle, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });

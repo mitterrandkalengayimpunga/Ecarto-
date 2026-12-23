@@ -32,7 +32,7 @@ export default async function Administration() {
       {cleSecreteConfiguree() ? (
         <>
           <section className="flex flex-col gap-3">
-            <h2 className="font-semibold">Demandes d&apos;inscription en attente</h2>
+            <h2 className="font-semibold">Demandes d’inscription en attente</h2>
             <ListeDemandes />
           </section>
           <section className="rounded-xl border border-slate-200 bg-white p-4">
@@ -45,8 +45,8 @@ export default async function Administration() {
         </>
       ) : (
         <section className="rounded-xl border border-ecart bg-red-50 p-4 text-sm">
-          La clé secrète Supabase n&apos;est pas configurée sur ce serveur
-          (variable <code>SUPABASE_SECRET_KEY</code>). L&apos;inscription est impossible.
+          La clé secrète Supabase n’est pas configurée sur ce serveur
+          (variable <code>SUPABASE_SECRET_KEY</code>). L’inscription est impossible.
         </section>
       )}
     </main>
@@ -64,7 +64,7 @@ async function ListeClients() {
     admin.auth.admin.listUsers({ perPage: 1000 }),
   ]);
 
-  if (error) return <p className="text-sm text-ecart">La liste n&apos;a pas pu être chargée.</p>;
+  if (error) return <p className="text-sm text-ecart">La liste n’a pas pu être chargée.</p>;
   if (!entreprises?.length) return <p className="text-slate-500">Aucune entreprise inscrite.</p>;
 
   const emails = new Map((comptes?.users ?? []).map((u) => [u.id, u.email ?? ""]));
@@ -109,7 +109,7 @@ async function ListeDemandes() {
     .select("*")
     .eq("statut", "en_attente")
     .order("cree_le", { ascending: true });
-  if (error) return <p className="text-sm text-ecart">Les demandes n&apos;ont pas pu être chargées.</p>;
+  if (error) return <p className="text-sm text-ecart">Les demandes n’ont pas pu être chargées.</p>;
   if (!data.length) return <p className="text-sm text-slate-500">Aucune demande en attente.</p>;
   const date = new Intl.DateTimeFormat(siteConfig.locale, {
     dateStyle: "medium",

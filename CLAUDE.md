@@ -62,6 +62,10 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 
 ## Conventions
 - Code, tables, colonnes, routes et textes de l'interface en français.
+- Police : Geist (`next/font/google`, `src/app/layout.tsx`), chiffres en `tabular-nums`.
+- Typographie française dans les textes affichés : apostrophe ’, espace insécable avant « : » et à l'intérieur des « », espace fine insécable avant ; ! ?, points de suspension …
+- Pas de « (s) » : `nombreDe(n, "poste")` et `accord(n, "jour", "jours")` (`src/lib/formats.ts`), 0 et 1 au singulier.
+- Admin : composants communs dans `src/components/admin/ui.tsx` (EnTetePage, Section, CarteChiffre, EtatVide, Initiales, Barres) et `styles.ts` ; icônes lucide-react 16 px trait 1.75 ; une seule couleur d'action (bleu marque), l'ambre pour signaler.
 - Avant de finir une tâche : `npm run verifier` (lint, types, build) doit passer.
 - Tests SQL : `npm run test:sql` (Postgres local jetable, jamais la production). Toute nouvelle règle de droit ou de calcul ajoute son test dans `supabase/tests/`.
 - PL/pgSQL évalue toute une condition : pas de `if tg_table_name = 'x' and new.colonne …` quand la colonne n'existe pas sur toutes les tables du trigger. Imbriquer les `if`.

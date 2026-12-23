@@ -167,7 +167,7 @@ export function Colonnes({
                 height={H}
                 fill="transparent"
                 tabIndex={0}
-                aria-label={`${p.libelle} : ${p.valeur === null ? "aucune donnée" : formater(format, p.valeur)}`}
+                aria-label={`${p.libelle} : ${p.valeur === null ? "aucune donnée" : formater(format, p.valeur)}`}
                 onPointerEnter={() => setActif(i)}
                 onPointerDown={() => setActif(i)}
                 onPointerLeave={() => setActif(null)}
@@ -205,7 +205,7 @@ export function BarresEcart({
       {lignes.map((l) => {
         const part = Math.max((Math.abs(l.valeur) / maxAbs) * 100, l.valeur === 0 ? 0 : 3);
         return (
-          <li key={l.cle} className="flex flex-col gap-1 text-sm" title={`${l.nom} : ${formater(format, l.valeur)}`}>
+          <li key={l.cle} className="flex flex-col gap-1 text-sm" title={`${l.nom} : ${formater(format, l.valeur)}`}>
             <div className="flex items-baseline justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate text-[#191919]">{l.nom}</p>
@@ -254,7 +254,7 @@ export function PartsProduits({
     .map((p) => ({ produit: p, litres: parts.find((x) => x.produit === p)?.litres ?? 0 }))
     .filter((p) => p.litres > 0);
   const total = liste.reduce((s, p) => s + p.litres, 0);
-  if (total === 0) return <p className="text-sm text-[#666666]">Aucune vente relevée aujourd&apos;hui.</p>;
+  if (total === 0) return <p className="text-sm text-[#666666]">Aucune vente relevée aujourd’hui.</p>;
   return (
     <div>
       <div className="flex h-7 gap-0.5" role="img" aria-label={liste.map((p) => `${NOM_PRODUIT[p.produit]} ${formater(format, p.litres)}`).join(", ")}>
@@ -265,7 +265,7 @@ export function PartsProduits({
               key={p.produit}
               className="flex items-center rounded px-1.5 text-xs font-semibold"
               style={{ width: `${pct}%`, background: COULEUR_PRODUIT[p.produit], color: "#fff" }}
-              title={`${NOM_PRODUIT[p.produit]} : ${formater(format, p.litres)} (${Math.round(pct)} %)`}
+              title={`${NOM_PRODUIT[p.produit]} : ${formater(format, p.litres)} (${Math.round(pct)} %)`}
             >
               {pct >= 14 ? `${Math.round(pct)} %` : ""}
             </div>

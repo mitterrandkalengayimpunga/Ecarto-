@@ -28,3 +28,10 @@ export function formater(format: Format, v: number): string {
       return ecartTexte(v, francs);
   }
 }
+
+// Accord en nombre : « 0 poste », « 1 poste », « 3 postes » (0 et 1 au
+// singulier, règle française), espace insécable entre le nombre et le mot.
+export function nombreDe(n: number, singulier: string, pluriel = `${singulier}s`): string {
+  return `${entier.format(n)}\u00a0${Math.abs(n) >= 2 ? pluriel : singulier}`;
+}
+export const accord = (n: number, singulier: string, pluriel = `${singulier}s`) => (Math.abs(n) >= 2 ? pluriel : singulier);

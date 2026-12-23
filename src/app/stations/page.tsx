@@ -24,7 +24,7 @@ export default async function Stations() {
       <section className="rounded-xl border border-slate-200 bg-white p-4">
         <h2 className="mb-2 font-semibold">Stations</h2>
         {error ? (
-          <p className="text-sm text-ecart">Les stations n&apos;ont pas pu être chargées.</p>
+          <p className="text-sm text-ecart">Les stations n’ont pas pu être chargées.</p>
         ) : (
           <ListeStations stations={stations ?? []} />
         )}

@@ -22,10 +22,10 @@ export async function inscrireEntreprise(
   // 1. Seul un opérateur Ecarto actif peut inscrire une entreprise.
   const session = await lireSession();
   if (!session || !(await estOperateur(session.userId))) {
-    return { erreur: "Accès réservé à l'équipe Ecarto." };
+    return { erreur: "Accès réservé à l’équipe Ecarto." };
   }
   if (!cleSecreteConfiguree()) {
-    return { erreur: "Le serveur n'est pas configuré (clé secrète absente). Voir .env.example." };
+    return { erreur: "Le serveur n’est pas configuré (clé secrète absente). Voir .env.example." };
   }
 
   // 2. Contrôle des champs.
@@ -40,10 +40,10 @@ export async function inscrireEntreprise(
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erreur: "Adresse e-mail invalide." };
   if (!/^[A-Z0-9-]{2,20}$/.test(matricule)) {
-    return { erreur: "Matricule : 2 à 20 lettres, chiffres ou tirets (ex. DG001)." };
+    return { erreur: "Matricule : 2 à 20 lettres, chiffres ou tirets (ex. DG001)." };
   }
   if (telephone && !/^\+?[0-9 ]{6,20}$/.test(telephone)) {
-    return { erreur: "Téléphone : chiffres et espaces, avec + au début (ex. +243 81 234 5678)." };
+    return { erreur: "Téléphone : chiffres et espaces, avec + au début (ex. +243 81 234 5678)." };
   }
 
   const admin = createAdminClient();
@@ -64,7 +64,7 @@ export async function inscrireEntreprise(
     return {
       erreur: existe
         ? "Un compte existe déjà avec cet e-mail."
-        : "Le compte du directeur n'a pas pu être créé.",
+        : "Le compte du directeur n’a pas pu être créé.",
     };
   }
 
@@ -80,7 +80,7 @@ export async function inscrireEntreprise(
   if (erreurInscription) {
     // Ne pas laisser un compte sans entreprise.
     await admin.auth.admin.deleteUser(cree.user.id);
-    return { erreur: "L'entreprise n'a pas pu être inscrite. Rien n'a été créé." };
+    return { erreur: "L’entreprise n’a pas pu être inscrite. Rien n’a été créé." };
   }
 
   revalidatePath("/administration");
@@ -100,13 +100,13 @@ export type EtatTraitement = {
 // - demande ancienne (avant 0009) : compte créé ici, mot de passe provisoire.
 export async function accepterDemande(_etat: EtatTraitement, formData: FormData): Promise<EtatTraitement> {
   const session = await lireSession();
-  if (!session || !(await estOperateur(session.userId))) return { erreur: "Accès réservé à l'équipe Ecarto." };
-  if (!cleSecreteConfiguree()) return { erreur: "Le serveur n'est pas configuré (clé secrète absente)." };
+  if (!session || !(await estOperateur(session.userId))) return { erreur: "Accès réservé à l’équipe Ecarto." };
+  if (!cleSecreteConfiguree()) return { erreur: "Le serveur n’est pas configuré (clé secrète absente)." };
 
   const id = texte(formData, "id");
   const matricule = texte(formData, "matricule").toUpperCase();
   if (!/^[A-Z0-9-]{2,20}$/.test(matricule)) {
-    return { erreur: "Matricule du directeur : 2 à 20 lettres, chiffres ou tirets (ex. DG001)." };
+    return { erreur: "Matricule du directeur : 2 à 20 lettres, chiffres ou tirets (ex. DG001)." };
   }
 
   const admin = createAdminClient();
@@ -115,11 +115,11 @@ export async function accepterDemande(_etat: EtatTraitement, formData: FormData)
     .select("raison_sociale, dg_nom_complet, email, statut, dg_user_id")
     .eq("id", id)
     .maybeSingle();
-  if (!d || d.statut !== "en_attente") return { erreur: "Cette demande n'est plus en attente." };
+  if (!d || d.statut !== "en_attente") return { erreur: "Cette demande n’est plus en attente." };
 
   if (d.dg_user_id) {
     const { error: erreurDeblocage } = await admin.auth.admin.updateUserById(d.dg_user_id, { ban_duration: "none" });
-    if (erreurDeblocage) return { erreur: "Le compte du directeur n'a pas pu être débloqué. Rien n'a été créé." };
+    if (erreurDeblocage) return { erreur: "Le compte du directeur n’a pas pu être débloqué. Rien n’a été créé." };
     const { error } = await admin.rpc("accepter_demande", {
       p_operateur: session.userId,
       p_demande: id,
@@ -131,8 +131,8 @@ export async function accepterDemande(_etat: EtatTraitement, formData: FormData)
       await admin.auth.admin.updateUserById(d.dg_user_id, { ban_duration: "876000h" });
       return {
         erreur: error.message.includes("RCCM")
-          ? "Une entreprise avec ce RCCM est déjà inscrite. Rien n'a été créé."
-          : "La demande n'a pas pu être acceptée. Rien n'a été créé.",
+          ? "Une entreprise avec ce RCCM est déjà inscrite. Rien n’a été créé."
+          : "La demande n’a pas pu être acceptée. Rien n’a été créé.",
       };
     }
     revalidatePath("/administration");
@@ -149,7 +149,7 @@ export async function accepterDemande(_etat: EtatTraitement, formData: FormData)
   });
   if (erreurCompte || !cree.user) {
     const existe = erreurCompte?.code === "email_exists" || erreurCompte?.status === 422;
-    return { erreur: existe ? "Un compte existe déjà avec l'e-mail de l'entreprise." : "Le compte n'a pas pu être créé." };
+    return { erreur: existe ? "Un compte existe déjà avec l’e-mail de l’entreprise." : "Le compte n’a pas pu être créé." };
   }
 
   const { error } = await admin.rpc("accepter_demande", {
@@ -162,8 +162,8 @@ export async function accepterDemande(_etat: EtatTraitement, formData: FormData)
     await admin.auth.admin.deleteUser(cree.user.id);
     return {
       erreur: error.message.includes("RCCM")
-        ? "Une entreprise avec ce RCCM est déjà inscrite. Rien n'a été créé."
-        : "La demande n'a pas pu être acceptée. Rien n'a été créé.",
+        ? "Une entreprise avec ce RCCM est déjà inscrite. Rien n’a été créé."
+        : "La demande n’a pas pu être acceptée. Rien n’a été créé.",
     };
   }
 
@@ -173,7 +173,7 @@ export async function accepterDemande(_etat: EtatTraitement, formData: FormData)
 
 export async function refuserDemande(_etat: EtatTraitement, formData: FormData): Promise<EtatTraitement> {
   const session = await lireSession();
-  if (!session || !(await estOperateur(session.userId))) return { erreur: "Accès réservé à l'équipe Ecarto." };
+  if (!session || !(await estOperateur(session.userId))) return { erreur: "Accès réservé à l’équipe Ecarto." };
   const motif = texte(formData, "motif").slice(0, 500);
   if (motif.length < 3) return { erreur: "Indiquez le motif du refus." };
 
@@ -184,7 +184,7 @@ export async function refuserDemande(_etat: EtatTraitement, formData: FormData):
     .eq("id", texte(formData, "id"))
     .eq("statut", "en_attente")
     .select("dg_user_id");
-  if (error || !refusees?.length) return { erreur: "Le refus n'a pas pu être enregistré." };
+  if (error || !refusees?.length) return { erreur: "Le refus n’a pas pu être enregistré." };
   // Le compte bloqué du directeur n'a plus de raison d'être.
   const compte = refusees[0].dg_user_id;
   if (compte) await admin.auth.admin.deleteUser(compte);

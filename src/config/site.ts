@@ -18,7 +18,7 @@ export const siteConfig = {
   nom: "Ecarto", // provisoire : marque, OAPI et nom de domaine à vérifier
   slogan: "Chaque litre, chaque franc, chaque soir.",
   description:
-    "Ecarto compare à chaque poste les index des pompes, la jauge des cuves et la caisse de chaque vendeur, et envoie l'écart à la direction chaque soir.",
+    "Ecarto compare à chaque poste les index des pompes, la jauge des cuves et la caisse de chaque vendeur, et envoie l’écart à la direction chaque soir.",
   pays: "République démocratique du Congo",
   codePays: "CD",
   devise: "CDF",
@@ -31,13 +31,13 @@ export const siteConfig = {
       prixUsd: 40,
       unite: "par station et par mois",
       fraisMiseEnRouteUsd: 50,
-      description: "Pour l'entreprise qui exploite de 2 à 10 stations.",
+      description: "Pour l’entreprise qui exploite de 2 à 10 stations.",
       inclus: [
         "Comptes vendeurs illimités",
         "Saisie des index avec photo, même sans réseau",
-        "Écart à trois : index, cuve, caisse",
+        "Écart à trois : index, cuve, caisse",
         "Rapport du soir sur WhatsApp et export Excel",
-        "Mise en route : 50 $ par station, une fois",
+        "Mise en route : 50 $ par station (une seule fois)",
       ],
       disponible: true,
       hypothese: true,

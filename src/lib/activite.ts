@@ -61,7 +61,7 @@ export async function activiteRecente(limite = 15): Promise<Activite[]> {
     .select("id, user_id, action, table_cible, details, cree_le")
     .order("cree_le", { ascending: false })
     .limit(limite);
-  if (error) throw new Error(`Lecture du journal impossible : ${error.message}`);
+  if (error) throw new Error(`Lecture du journal impossible : ${error.message}`);
   if (!lignes?.length) return [];
 
   const [{ data: membres }, { data: stations }] = await Promise.all([

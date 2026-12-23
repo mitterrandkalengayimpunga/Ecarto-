@@ -41,7 +41,7 @@ export default async function PageConnexion({ searchParams }: PageProps<"/connex
         <FormulaireConnexion suite={typeof suite === "string" ? suite : ""} />
       )}
       <p className="border-t border-slate-200 pt-4 text-center text-sm text-slate-600">
-        Votre entreprise n&apos;utilise pas encore Ecarto ?{" "}
+        Votre entreprise n’utilise pas encore Ecarto ?{" "}
         <Link href="/?acces=inscription" className="font-semibold text-marque underline">
           Inscrire mon entreprise
         </Link>

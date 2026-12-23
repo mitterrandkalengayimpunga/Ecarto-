@@ -30,7 +30,7 @@ export async function changerMotDePasse(
       .select("code_connexion")
       .eq("id", session.membre.entreprise_id)
       .single();
-    if (!entreprise) return { erreur: "Le code n'a pas pu être changé." };
+    if (!entreprise) return { erreur: "Le code n’a pas pu être changé." };
     motDePasse = motDePassePompiste(entreprise.code_connexion, nouveau);
   } else {
     if (nouveau.length < 10) return { erreur: "Au moins 10 caractères." };
@@ -43,7 +43,7 @@ export async function changerMotDePasse(
       erreur:
         error.code === "same_password"
           ? "Choisissez un code ou un mot de passe différent du provisoire."
-          : "Le changement n'a pas pu être enregistré.",
+          : "Le changement n’a pas pu être enregistré.",
     };
   }
 

@@ -15,14 +15,23 @@ export const LIBELLES_ETAT: Record<EtatAbonnement, string> = {
   sans: "Sans abonnement",
 };
 
-// Couleurs lisibles (contraste AA : texte 800-900 sur fond 50-100).
+// Couleurs lisibles (contraste AA : texte 700-900 sur fond 50-100), et le
+// point de couleur du badge. La couleur n'est jamais seule : le mot suit.
 export const COULEURS_ETAT: Record<EtatAbonnement, string> = {
-  essai: "bg-sky-50 text-sky-800 ring-sky-200",
-  actif: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  expire_bientot: "bg-amber-50 text-amber-900 ring-amber-200",
-  expire: "bg-red-50 text-red-800 ring-red-200",
-  suspendu: "bg-slate-100 text-slate-700 ring-slate-300",
-  sans: "bg-slate-100 text-slate-700 ring-slate-300",
+  essai: "bg-sky-50 text-sky-800 ring-sky-200/80",
+  actif: "bg-emerald-50 text-emerald-800 ring-emerald-200/80",
+  expire_bientot: "bg-amber-50 text-amber-900 ring-amber-200/80",
+  expire: "bg-red-50 text-red-800 ring-red-200/80",
+  suspendu: "bg-slate-100 text-slate-700 ring-slate-200",
+  sans: "bg-slate-100 text-slate-700 ring-slate-200",
+};
+export const POINTS_ETAT: Record<EtatAbonnement, string> = {
+  essai: "bg-sky-500",
+  actif: "bg-emerald-500",
+  expire_bientot: "bg-amber-500",
+  expire: "bg-red-500",
+  suspendu: "bg-slate-400",
+  sans: "bg-slate-400",
 };
 
 export const JOUR = 86_400_000;
@@ -113,7 +122,7 @@ export const dollars = (v: number) => `${nombre.format(v)}\u00a0$`;
 export function depuis(iso: string | null, maintenant: number): string {
   if (!iso) return "jamais";
   const s = Math.max(0, (maintenant - new Date(iso).getTime()) / 1000);
-  if (s < 60) return "à l'instant";
+  if (s < 60) return "à l’instant";
   if (s < 3600) return `il y a ${Math.floor(s / 60)}\u00a0min`;
   if (s < 86400) return `il y a ${Math.floor(s / 3600)}\u00a0h`;
   if (s < 30 * 86400) return `il y a ${Math.floor(s / 86400)}\u00a0j`;

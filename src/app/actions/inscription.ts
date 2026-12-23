@@ -76,28 +76,28 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
   if (!(FORMES_JURIDIQUES as readonly string[]).includes(d.forme_juridique))
     return faute("forme_juridique", "Choisissez la forme juridique.");
   if (!FORMAT_RCCM.test(d.rccm) || !d.rccm.includes("RCCM"))
-    return faute("rccm", "Numéro RCCM invalide. Exemple : CD/KNG/RCCM/23-B-01234.");
-  if (d.adresse.length < 5) return faute("adresse", "Indiquez l'adresse du siège.");
+    return faute("rccm", "Numéro RCCM invalide. Exemple : CD/KNG/RCCM/23-B-01234.");
+  if (d.adresse.length < 5) return faute("adresse", "Indiquez l’adresse du siège.");
   if (d.ville.length < 2) return faute("ville", "Indiquez la ville.");
   if (!(PROVINCES as readonly string[]).includes(d.province)) return faute("province", "Choisissez la province.");
-  if (!FORMAT_TELEPHONE.test(d.telephone)) return faute("telephone", "Téléphone de l'entreprise invalide (ex. +243 81 234 5678).");
-  if (!FORMAT_EMAIL.test(d.email)) return faute("email", "E-mail de l'entreprise invalide.");
+  if (!FORMAT_TELEPHONE.test(d.telephone)) return faute("telephone", "Téléphone de l’entreprise invalide (ex. +243 81 234 5678).");
+  if (!FORMAT_EMAIL.test(d.email)) return faute("email", "E-mail de l’entreprise invalide.");
   if (!estEmailProfessionnel(d.email))
-    return faute("email", "E-mail professionnel de l'entreprise exigé (pas Gmail, Yahoo, Outlook…).");
+    return faute("email", "E-mail professionnel de l’entreprise exigé (pas Gmail, Yahoo, Outlook…).");
   if (!Number.isInteger(d.nombre_stations) || d.nombre_stations < 1 || d.nombre_stations > 500)
-    return faute("nombre_stations", "Nombre de stations : entre 1 et 500.");
+    return faute("nombre_stations", "Nombre de stations : entre 1 et 500.");
   if (d.offre !== "station" && d.offre !== "reseau") return faute("offre", "Choisissez une offre.");
   if (d.dg_nom_complet.length < 3) return faute("dg_nom_complet", "Indiquez le nom du directeur général.");
   if (!FORMAT_TELEPHONE.test(d.dg_telephone)) return faute("dg_telephone", "Téléphone du directeur invalide.");
   if (d.dg_email && !FORMAT_EMAIL.test(d.dg_email)) return faute("dg_email", "E-mail du directeur invalide.");
   if (!motDePasseFort(motDePasse, d.email))
-    return faute("mot_de_passe", "Mot de passe trop faible : suivez les critères affichés sous le champ.");
+    return faute("mot_de_passe", "Mot de passe trop faible : suivez les critères affichés sous le champ.");
   if (confirmation !== motDePasse) return faute("confirmation", "Les deux mots de passe ne sont pas identiques.");
   if (formData.get("certification") !== "oui")
     return faute("certification", "Cochez la case pour certifier les informations.");
 
   if (!cleSecreteConfiguree()) {
-    return { erreur: "L'inscription en ligne n'est pas encore ouverte. Contactez l'équipe Ecarto.", valeurs };
+    return { erreur: "L’inscription en ligne n’est pas encore ouverte. Contactez l’équipe Ecarto.", valeurs };
   }
 
   const admin = createAdminClient();
@@ -130,7 +130,7 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
     if (existe) return faute("email", "Un compte Ecarto existe déjà avec cet e-mail. Connectez-vous ou utilisez une autre adresse.");
     if (erreurCompte?.code === "weak_password")
       return faute("mot_de_passe", "Mot de passe refusé car trop courant. Choisissez-en un autre.");
-    return { erreur: "La demande n'a pas pu être enregistrée. Réessayez dans un instant.", valeurs };
+    return { erreur: "La demande n’a pas pu être enregistrée. Réessayez dans un instant.", valeurs };
   }
 
   const { error } = await admin.from("demandes_inscription").insert({ ...d, dg_user_id: cree.user.id });
@@ -140,7 +140,7 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
     if (error.code === "23505") {
       return faute("rccm", "Une demande pour ce RCCM est déjà en cours de traitement.");
     }
-    return { erreur: "La demande n'a pas pu être enregistrée. Vérifiez les champs et réessayez.", valeurs };
+    return { erreur: "La demande n’a pas pu être enregistrée. Vérifiez les champs et réessayez.", valeurs };
   }
   return { envoyee: { entreprise: d.raison_sociale, email: d.email } };
 }

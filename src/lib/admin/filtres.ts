@@ -8,7 +8,7 @@ export const TRIS = {
   recent: "Inscription récente",
   ancien: "Inscription ancienne",
   nom: "Nom (A → Z)",
-  fin: "Fin d'abonnement proche",
+  fin: "Fin d’abonnement proche",
   activite: "Dernière activité",
 } as const;
 export type Tri = keyof typeof TRIS;

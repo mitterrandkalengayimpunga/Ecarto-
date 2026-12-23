@@ -3,6 +3,7 @@ import { exigerRole } from "@/lib/membre";
 import { donneesVendeur } from "@/lib/tableau";
 import { BarresEcart, Colonnes } from "@/components/graphiques";
 import { Carte, EnTete, GrilleTuiles, Section, Tuile, ecartTexte, francs, litres } from "@/components/tableau";
+import { nombreDe } from "@/lib/formats";
 
 export const metadata: Metadata = { title: "Mon service" };
 
@@ -19,12 +20,12 @@ export default async function MonService() {
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
       <EnTete titre="Mon service" sousTitre={`${membre.nom_complet} · ${membre.matricule}`} />
 
-      <Section titre="Aujourd'hui">
+      <Section titre="Aujourd’hui">
         <GrilleTuiles>
           <Tuile
             libelle="Litres vendus"
             valeur={litres(j.litres)}
-            detail={j.services.length === 0 ? "pas de service aujourd'hui" : enCours ? "service en cours" : "caisse rendue"}
+            detail={j.services.length === 0 ? "pas de service aujourd’hui" : enCours ? "service en cours" : "caisse rendue"}
             principal
           />
           <Tuile libelle="À remettre" valeur={francs(j.attendu)} detail="selon les index et le prix" />
@@ -37,13 +38,13 @@ export default async function MonService() {
           />
         </GrilleTuiles>
         {j.services.some((s) => s.prixManquant) && (
-          <p className="text-xs text-ecart">▲ Un prix manque pour un produit : le montant à remettre est incomplet.</p>
+          <p className="text-xs text-ecart">▲ Un prix manque pour un produit : le montant à remettre est incomplet.</p>
         )}
       </Section>
 
       <Section titre="Les 7 derniers jours">
         <GrilleTuiles>
-          <Tuile libelle="Litres vendus" valeur={litres(d.semaine.litres)} detail={`${d.semaine.services} service(s)`} />
+          <Tuile libelle="Litres vendus" valeur={litres(d.semaine.litres)} detail={nombreDe(d.semaine.services, "service")} />
           <Tuile libelle="Remis" valeur={francs(d.semaine.encaisse)} />
           <Tuile
             libelle="Écart cumulé"
@@ -66,7 +67,7 @@ export default async function MonService() {
               format="litres"
             />
           </Carte>
-          <Carte titre="Écart de caisse par jour" sousTitre="En rouge vers le haut : il manque. En bleu vers le bas : surplus.">
+          <Carte titre="Écart de caisse par jour" sousTitre="En rouge vers le haut : il manque. En bleu vers le bas : surplus.">
             <Colonnes
               titre="Écart de caisse par jour"
               points={d.parJour.map((p) => ({ cle: p.date, libelle: p.libelle, court: p.court, valeur: p.ecartCaisse }))}

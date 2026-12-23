@@ -32,6 +32,6 @@ export async function envoyerEmail(message: {
   });
   if (!reponse.ok) {
     // Le corps de l'erreur Resend ne contient pas la clé.
-    throw new Error(`Resend a refusé l'envoi (${reponse.status}) : ${(await reponse.text()).slice(0, 300)}`);
+    throw new Error(`Resend a refusé l’envoi (${reponse.status}) : ${(await reponse.text()).slice(0, 300)}`);
   }
 }

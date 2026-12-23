@@ -19,15 +19,15 @@ const TROIS = [
   },
   {
     titre: "Caisse du vendeur",
-    texte: "Espèces, mobile money, carte, bons : ce qui est encaissé est comparé aux litres vendus.",
+    texte: "Espèces, mobile money, carte, bons : ce qui est encaissé est comparé aux litres vendus.",
     icone: "M3 7h18v10H3V7Zm0 3h18M7 14h3",
   },
 ];
 
 const ETAPES = [
   "Le chef ouvre le poste et affecte chaque pompiste à ses pistolets.",
-  "Les pompistes saisissent index et caisse ; le chef mesure les cuves.",
-  "Ecarto calcule l'écart de caisse et l'écart de cuve, poste par poste.",
+  "Les pompistes saisissent index et caisse ; le chef mesure les cuves.",
+  "Ecarto calcule l’écart de caisse et l’écart de cuve, poste par poste.",
   "Le soir, la direction reçoit le rapport par e-mail. Tout se suit en direct.",
 ];
 
@@ -37,7 +37,7 @@ const ROLES = [
   {
     role: "Comptable et agents",
     ecran: "Tableau général",
-    texte: "Le comptable général voit tout ; chaque agent, seulement ses stations.",
+    texte: "Le comptable général voit tout ; chaque agent, seulement ses stations.",
   },
   { role: "Direction", ecran: "Tableau général", texte: "Toutes les stations, en direct, et le rapport du soir." },
 ];
@@ -99,9 +99,9 @@ function DecorStation() {
 }
 
 const CHIFFRES = [
-  { valeur: "3", texte: "contrôles à chaque poste : index, cuve, caisse" },
+  { valeur: "3", texte: "contrôles à chaque poste : index, cuve, caisse" },
   { valeur: "21 h", texte: "le rapport du soir arrive chez le directeur" },
-  { valeur: "0", texte: "matériel à installer : un téléphone suffit" },
+  { valeur: "0", texte: "matériel à installer : un téléphone suffit" },
   { valeur: "5", texte: "rôles, chacun son écran et ses droits" },
 ];
 
@@ -196,7 +196,7 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
         {/* ---- L'écart à trois ---------------------------------------- */}
         <section className="flex flex-col gap-6">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-marque">L&apos;écart à trois</h2>
+            <h2 className="text-2xl font-bold tracking-tight text-marque">L’écart à trois</h2>
             <p className="mt-1 text-slate-600">
               Trois chiffres qui doivent tomber juste à chaque poste. Quand ils ne tombent pas juste,
               Ecarto dit où, quand et chez qui.
@@ -236,7 +236,7 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
             <h2 className="text-2xl font-bold tracking-tight text-marque">Chacun son écran</h2>
             <p className="mt-1 text-slate-600">
               Chacun ne voit que ce qui le concerne. La règle est dans la base de données, pas
-              seulement dans l&apos;écran.
+              seulement dans l’écran.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -290,8 +290,8 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
       <section className="bg-marque">
         <div className="mx-auto flex max-w-5xl flex-col items-start gap-4 px-5 py-10 text-white md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Prêt à voir vos écarts chaque soir ?</h2>
-            <p className="text-white/75">Déposez votre demande : nous vérifions votre RCCM et activons votre compte.</p>
+            <h2 className="text-2xl font-bold tracking-tight">Prêt à voir vos écarts chaque soir ?</h2>
+            <p className="text-white/75">Déposez votre demande : nous vérifions votre RCCM et activons votre compte.</p>
           </div>
           <Link
             href="/?acces=inscription"

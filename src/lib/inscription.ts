@@ -88,10 +88,10 @@ export function criteresMotDePasse(motDePasse: string, email = ""): CritereMotDe
     { cle: "majuscule", texte: "une majuscule", ok: /[A-ZÀ-Ý]/.test(motDePasse) },
     { cle: "minuscule", texte: "une minuscule", ok: /[a-zà-ÿ]/.test(motDePasse) },
     { cle: "chiffre", texte: "un chiffre", ok: /[0-9]/.test(motDePasse) },
-    { cle: "symbole", texte: "un symbole (! ? @ # …)", ok: /[^A-Za-zÀ-ÿ0-9]/.test(motDePasse) },
+    { cle: "symbole", texte: "un symbole (! ? @ # …)", ok: /[^A-Za-zÀ-ÿ0-9]/.test(motDePasse) },
     {
       cle: "personnel",
-      texte: "sans l'e-mail ni « ecarto »",
+      texte: "sans l’e-mail ni « ecarto »",
       ok:
         motDePasse.length > 0 &&
         !/ecarto/i.test(motDePasse) &&

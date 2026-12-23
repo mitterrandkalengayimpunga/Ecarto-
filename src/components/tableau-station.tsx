@@ -1,6 +1,7 @@
 import type { DonneesStation } from "@/lib/tableau";
 import { BarresEcart, Colonnes, PartsProduits } from "@/components/graphiques";
 import { Carte, GrilleTuiles, Section, Tuile, ecartTexte, francs, litres } from "@/components/tableau";
+import { accord, nombreDe } from "@/lib/formats";
 
 // Tableau du jour et de la semaine pour le chef de site (sa station) et
 // la direction (toutes les stations, avec la comparaison entre stations).
@@ -13,12 +14,12 @@ export function TableauStation({ d, direction = false }: { d: DonneesStation; di
 
   return (
     <>
-      <Section titre="Aujourd'hui">
+      <Section titre="Aujourd’hui">
         <GrilleTuiles>
           <Tuile
             libelle="Litres vendus"
             valeur={litres(j.litres)}
-            detail={aucunPoste ? "aucun poste ouvert" : `${j.postes} poste(s)`}
+            detail={aucunPoste ? "aucun poste ouvert" : nombreDe(j.postes, "poste")}
             principal
           />
           <Tuile libelle="Encaissé" valeur={francs(j.encaisse)} detail={`attendu ${francs(j.attendu)}`} />
@@ -56,7 +57,7 @@ export function TableauStation({ d, direction = false }: { d: DonneesStation; di
 
       <Section titre="Les 7 derniers jours">
         <GrilleTuiles>
-          <Tuile libelle="Litres vendus" valeur={litres(d.semaine.litres)} detail={`${d.semaine.postes} poste(s)`} />
+          <Tuile libelle="Litres vendus" valeur={litres(d.semaine.litres)} detail={nombreDe(d.semaine.postes, "poste")} />
           <Tuile libelle="Encaissé" valeur={francs(d.semaine.encaisse)} detail={`attendu ${francs(d.semaine.attendu)}`} />
           <Tuile
             libelle="Écart de caisse cumulé"
@@ -68,7 +69,7 @@ export function TableauStation({ d, direction = false }: { d: DonneesStation; di
             libelle="Écart de cuve cumulé"
             valeur={ecartTexte(d.semaine.ecartCuve, litres)}
             etat={d.semaine.postes === 0 ? "neutre" : d.semaine.ecartCuve === 0 ? "bon" : "alerte"}
-            detail={`${d.semaine.alertes} alerte(s)`}
+            detail={nombreDe(d.semaine.alertes, "alerte")}
           />
         </GrilleTuiles>
 
@@ -79,10 +80,10 @@ export function TableauStation({ d, direction = false }: { d: DonneesStation; di
           <Carte titre="Encaissé par jour">
             <Colonnes titre="Encaissé par jour" points={points("encaisse")} format="francs" />
           </Carte>
-          <Carte titre="Écart de caisse par jour" sousTitre="En rouge vers le haut : il manque. En bleu vers le bas : surplus.">
+          <Carte titre="Écart de caisse par jour" sousTitre="En rouge vers le haut : il manque. En bleu vers le bas : surplus.">
             <Colonnes titre="Écart de caisse par jour" points={points("ecartCaisse")} format="ecartFrancs" polarite />
           </Carte>
-          <Carte titre="Écart de cuve par jour" sousTitre="Litres sortis des cuves moins litres vendus. Vide : jauge manquante.">
+          <Carte titre="Écart de cuve par jour" sousTitre="Litres sortis des cuves moins litres vendus. Vide : jauge manquante.">
             <Colonnes
               titre="Écart de cuve par jour"
               points={d.parJour.map((p) => ({ cle: p.date, libelle: p.libelle, court: p.court, valeur: p.ecartCuve }))}
@@ -100,7 +101,7 @@ export function TableauStation({ d, direction = false }: { d: DonneesStation; di
               lignes={d.stations.map((s) => ({
                 cle: s.id,
                 nom: s.nom,
-                detail: `${litres(s.litres)} · cuve ${ecartTexte(s.ecartCuve, litres)}${s.alertes ? ` · ${s.alertes} alerte(s)` : ""}`,
+                detail: `${litres(s.litres)} · cuve ${ecartTexte(s.ecartCuve, litres)}${s.alertes ? ` · ${nombreDe(s.alertes, "alerte")}` : ""}`,
                 valeur: s.ecartCaisse,
               }))}
             />
@@ -114,7 +115,7 @@ export function TableauStation({ d, direction = false }: { d: DonneesStation; di
             lignes={d.vendeurs.map((v) => ({
               cle: v.id,
               nom: v.nom,
-              detail: `${direction && v.station ? `${v.station} · ` : ""}${v.servicesAvecEcart}/${v.services} service(s) avec écart`,
+              detail: `${direction && v.station ? `${v.station} · ` : ""}${v.servicesAvecEcart}/${v.services} ${accord(v.services, "service")} avec écart`,
               valeur: v.ecartCaisse,
             }))}
           />

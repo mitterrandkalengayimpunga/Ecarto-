@@ -67,7 +67,7 @@ export function PanneauAcces({
                     Inscrire mon entreprise
                   </h2>
                   <p className="mt-1 text-sm text-slate-600">
-                    Trois étapes. L&apos;équipe Ecarto vérifie le RCCM, puis active le compte de votre entreprise.
+                    Trois étapes. L’équipe Ecarto vérifie le RCCM, puis active le compte de votre entreprise.
                   </p>
                 </div>
                 <FormulaireDemande lienConnexion={lienConnexion("email")} />
@@ -106,7 +106,7 @@ export function PanneauAcces({
 
                 {/* En bas : passer à l'inscription */}
                 <div className="flex flex-col gap-2 border-t border-slate-100 pt-4">
-                  <p className="text-center text-sm text-slate-600">Votre entreprise n&apos;utilise pas encore Ecarto ?</p>
+                  <p className="text-center text-sm text-slate-600">Votre entreprise n’utilise pas encore Ecarto ?</p>
                   <Link
                     href="/?acces=inscription"
                     scroll={false}

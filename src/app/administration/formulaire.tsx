@@ -31,7 +31,7 @@ export function FormulaireInscription() {
 
       <form action={action} className="flex flex-col gap-3">
         <h2 className="font-semibold">Inscrire une entreprise cliente</h2>
-        <Champ libelle="Nom de l'entreprise" name="entreprise" required placeholder="Pétrole Kasaï SARL" />
+        <Champ libelle="Nom de l’entreprise" name="entreprise" required placeholder="Pétrole Kasaï SARL" />
 
         <h3 className="mt-2 text-sm font-semibold text-slate-600">Directeur général</h3>
         <Champ libelle="Nom complet" name="nom_complet" required autoComplete="off" />
@@ -42,7 +42,7 @@ export function FormulaireInscription() {
             required
             placeholder="DG001"
             autoCapitalize="characters"
-            aide="Identifiant interne à l'entreprise."
+            aide="Identifiant interne à l’entreprise."
           />
           <Champ
             libelle="Téléphone (WhatsApp)"
@@ -65,7 +65,7 @@ export function FormulaireInscription() {
           disabled={enCours}
           className="self-start rounded-lg bg-marque px-4 py-2 font-medium text-white disabled:opacity-60"
         >
-          {enCours ? "Inscription…" : "Inscrire l'entreprise"}
+          {enCours ? "Inscription…" : "Inscrire l’entreprise"}
         </button>
         {etat.erreur && (
           <p role="alert" className="text-sm text-ecart">
@@ -84,8 +84,8 @@ function Identifiants({
 }: NonNullable<EtatInscription["succes"]>) {
   return (
     <section role="status" className="rounded-xl border border-juste bg-green-50 p-4">
-      <p className="font-semibold text-juste">« {entreprise} » est inscrite.</p>
-      <p className="mt-2 text-sm">Remettez ces identifiants au directeur général :</p>
+      <p className="font-semibold text-juste">« {entreprise}   » est inscrite.</p>
+      <p className="mt-2 text-sm">Remettez ces identifiants au directeur général :</p>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         <dt className="text-slate-500">Adresse</dt>
         <dd className="font-mono">{typeof window === "undefined" ? "" : window.location.origin}/connexion</dd>

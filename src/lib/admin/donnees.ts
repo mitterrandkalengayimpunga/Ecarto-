@@ -17,7 +17,7 @@ import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
 
 export class CleManquante extends Error {
   constructor() {
-    super("La clé secrète Supabase (SUPABASE_SECRET_KEY) n'est pas configurée sur le serveur.");
+    super("La clé secrète Supabase (SUPABASE_SECRET_KEY) n’est pas configurée sur le serveur.");
   }
 }
 
