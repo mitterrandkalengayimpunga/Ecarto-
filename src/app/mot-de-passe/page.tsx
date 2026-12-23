@@ -24,7 +24,7 @@ export default async function PageMotDePasse() {
         <p className="mt-2 text-sm text-slate-500">
           {pompiste
             ? "Le code reçu est provisoire. Choisissez 6 chiffres que vous seul connaissez."
-            : "Le mot de passe reçu est provisoire. Choisissez-en un que vous seul connaissez (au moins 10 caractères)."}
+            : "Le mot de passe reçu est provisoire. Choisissez-en un que vous seul connaissez (au moins 12 caractères, avec une majuscule, une minuscule, un chiffre et un symbole)."}
         </p>
       </div>
       <FormulaireMotDePasse pompiste={pompiste} />

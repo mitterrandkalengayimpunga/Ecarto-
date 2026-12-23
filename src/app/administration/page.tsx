@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { seDeconnecter } from "@/app/actions/auth";
-import { estOperateur, lireSession } from "@/lib/membre";
+import { estOperateur, lireSessionActive } from "@/lib/membre";
 import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
 import { siteConfig } from "@/config/site";
 import { FormulaireInscription } from "./formulaire";
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Espace Ecarto" };
 // Espace de l'équipe Ecarto : inscrire les entreprises qui prennent l'abonnement.
 // Aucune donnée de vente ici : seulement le nom, le directeur et le nombre de stations.
 export default async function Administration() {
-  const session = await lireSession();
+  const session = await lireSessionActive();
   if (!session) redirect("/connexion?suite=/administration");
   // Une page interdite ne reçoit aucune donnée : on vérifie AVANT toute lecture.
   if (!(await estOperateur(session.userId))) redirect("/tableau-de-bord");

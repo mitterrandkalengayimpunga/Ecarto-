@@ -12,7 +12,7 @@ export function FormulaireMotDePasse({ pompiste = false }: { pompiste?: boolean 
   );
   const attributs = pompiste
     ? { inputMode: "numeric" as const, pattern: "[0-9]{6}", maxLength: 6, minLength: 6 }
-    : { minLength: 10 };
+    : { minLength: 12, maxLength: 72 };
   return (
     <form action={action} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1 text-sm font-medium">

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { randomInt } from "node:crypto";
+import { createHmac, randomInt } from "node:crypto";
 
 // Comptes des pompistes (migration 0007). Ils n'ont pas d'e-mail : Supabase
 // Auth reçoit une adresse technique, construite à partir du code de
@@ -22,13 +22,28 @@ export function identifiantPompiste(codeEntreprise: string, matricule: string): 
   return `${codeEntreprise}:${matricule}`;
 }
 
-// Le mot de passe Supabase dérivé du code à 6 chiffres. L'enveloppe ne rend
-// pas le code plus fort (la protection vient du blocage après 5 échecs) :
-// elle évite seulement qu'un réglage de longueur ou de complexité du projet
-// Supabase refuse un code de 6 chiffres.
-export function motDePassePompiste(codeEntreprise: string, code: string): string {
+// Mot de passe Supabase d'un pompiste, dérivé de son code à 6 chiffres.
+// Avec POMPISTE_SECRET (variable serveur, jamais dans le navigateur) :
+// HMAC-SHA256 du code entreprise, du matricule et du code. Sans ce secret,
+// essayer le million de codes directement contre Supabase Auth (en
+// contournant le blocage d'Ecarto) ne donne plus rien.
+// Sans la variable, on retombe sur l'ancienne forme (fonctionne, moins sûr).
+export function motDePassePompiste(codeEntreprise: string, matricule: string, code: string): string {
+  const secret = process.env.POMPISTE_SECRET;
+  if (!secret) return ancienMotDePassePompiste(codeEntreprise, code);
+  const empreinte = createHmac("sha256", secret)
+    .update(`${codeEntreprise.toUpperCase()}:${matricule.toUpperCase()}:${code}`)
+    .digest("base64url");
+  return `Ecarto2-${empreinte}`;
+}
+
+// Forme d'avant la revue de sécurité : sert seulement à faire migrer un
+// compte vers la nouvelle forme à sa prochaine connexion réussie.
+export function ancienMotDePassePompiste(codeEntreprise: string, code: string): string {
   return `Ecarto-${codeEntreprise}-${code}`;
 }
+
+export const secretPompisteConfigure = (): boolean => Boolean(process.env.POMPISTE_SECRET);
 
 // Code provisoire, remis une fois par la direction ; changé à la première connexion.
 export function codeProvisoire(): string {

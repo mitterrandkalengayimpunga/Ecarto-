@@ -12,6 +12,8 @@ export type Session = {
   email: string;
   // null : compte connecté mais rattaché à aucune entreprise (ou désactivé).
   membre: Membre | null;
+  // Mot de passe provisoire pas encore changé : seule /mot-de-passe est permise.
+  provisoire: boolean;
 };
 
 // Lit l'utilisateur connecté et sa fiche de membre active, une fois par requête.
@@ -30,8 +32,17 @@ export const lireSession = cache(async (): Promise<Session | null> => {
     .limit(1)
     .maybeSingle();
 
-  return { userId: claims.sub, email: String(claims.email ?? ""), membre: membre ?? null };
+  const provisoire = (claims.app_metadata as { mot_de_passe_provisoire?: boolean } | undefined)?.mot_de_passe_provisoire === true;
+  return { userId: claims.sub, email: String(claims.email ?? ""), membre: membre ?? null, provisoire };
 });
+
+// Session utilisable pour agir : refusée tant que le mot de passe provisoire
+// n'est pas changé (le proxy le fait déjà pour les pages ; ceci couvre les
+// actions serveur, qui peuvent être appelées sans passer par la page).
+export async function lireSessionActive(): Promise<Session | null> {
+  const session = await lireSession();
+  return session && !session.provisoire ? session : null;
+}
 
 export function estDirection(membre: Membre | null): boolean {
   return membre !== null && ROLES_DIRECTION.includes(membre.role);
@@ -75,6 +86,7 @@ export async function exigerRole(
 ): Promise<Session & { membre: Membre }> {
   const session = await lireSession();
   if (!session) redirect(`/connexion?suite=${encodeURIComponent(chemin)}`);
+  if (session.provisoire) redirect("/mot-de-passe");
   if (!session.membre) {
     if (await estOperateur(session.userId)) redirect("/administration");
     redirect("/sans-acces");

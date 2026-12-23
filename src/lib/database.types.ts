@@ -426,6 +426,25 @@ export type Database = {
           },
         ]
       }
+      essais_ip: {
+        Row: {
+          cle: string
+          id: number
+          le: string
+        }
+        ComputedFields: never
+        Insert: {
+          cle: string
+          id?: never
+          le?: string
+        }
+        Update: {
+          cle?: string
+          id?: never
+          le?: string
+        }
+        Relationships: []
+      }
       encaissements: {
         Row: {
           client_uuid: string
@@ -1731,6 +1750,10 @@ export type Database = {
         Returns: undefined
       }
       connexion_autorisee: { Args: { p_identifiant: string }; Returns: boolean }
+      essai_ip_autorise: {
+        Args: { p_cle: string; p_max: number; p_minutes: number }
+        Returns: boolean
+      }
       est_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       inscrire_entreprise: {
         Args: {
@@ -1748,6 +1771,7 @@ export type Database = {
         Args: { p_identifiant: string; p_reussie: boolean }
         Returns: undefined
       }
+      tenter_connexion: { Args: { p_identifiant: string }; Returns: boolean }
       reserver_rapport: {
         Args: { p_date: string; p_entreprise: string }
         Returns: string

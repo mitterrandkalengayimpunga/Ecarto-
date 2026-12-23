@@ -44,8 +44,17 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 
 ## Connexion des pompistes (migration 0007)
 - Pas d'e-mail : code entreprise (`entreprises.code_connexion`, 6 caractères, fixe) + matricule (fixe) + code personnel à 6 chiffres. Lien : `/connexion?entreprise=CODE`.
-- Compte Supabase Auth à adresse technique (`src/lib/pompiste.ts`), jamais d'envoi vers elle. Blocage 15 min après 5 échecs, 24 h après 10 (`connexions_echouees`, fonctions réservées au serveur).
+- Compte Supabase Auth à adresse technique (`src/lib/pompiste.ts`), jamais d'envoi vers elle. Blocage 15 min après 5 échecs, 1 h après 10 (`connexions_echouees`, `tenter_connexion`, fonctions réservées au serveur).
 - La direction crée le pompiste dans `/equipe` (code provisoire affiché une fois), donne un nouveau code, change la station. Premier accès : `/mot-de-passe` demande un code à 6 chiffres.
+
+## Sécurité (revue du 23/12/2026, migration 0012)
+- Mot de passe Supabase d'un pompiste = HMAC-SHA256(`POMPISTE_SECRET`, code entreprise:matricule:code) (`src/lib/pompiste.ts`). Sans la variable : ancienne forme. Un compte ancien passe à la nouvelle forme à sa première connexion réussie. Ne jamais changer `POMPISTE_SECRET` une fois en place.
+- Connexion pompiste : `tenter_connexion` compte l'essai AVANT la tentative, sous verrou (5 échecs → 15 min, 10 → 1 h).
+- Limite par IP (`src/lib/limites.ts`, table `essais_ip`, empreinte SHA-256, jamais l'adresse) : connexion bureau 20/15 min, pompistes 30/15 min, inscription 3/h.
+- Redirection après connexion : liste blanche de chemins internes (`cheminSur`).
+- Mot de passe provisoire : bloqué par le proxy ET par `exigerRole` / `lireSessionActive` (actions serveur).
+- En-têtes (`next.config.ts`) : CSP, frame-ancestors 'none', X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, HSTS. Une nouvelle source externe (image, API) doit être ajoutée à la CSP.
+- Reste à faire : vérification de l'e-mail à l'inscription (quand le domaine Resend sera vérifié), captcha si abus, réglages Supabase Auth (mots de passe fuités, réauthentification).
 
 ## Interfaces par rôle (jour + 7 derniers jours)
 - Vendeur → `/mon-service`, chef de site → `/ma-station`, direction et agent comptable → `/tableau-de-bord` (+ `/equipe` et `/stations` pour la direction, liens via `liensNavigation`). `exigerRole()` (src/lib/membre.ts) renvoie chacun vers la sienne.

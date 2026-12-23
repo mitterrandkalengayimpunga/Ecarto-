@@ -55,5 +55,41 @@ select public.noter_connexion('ABC123:A-V1', true);
 select test.egal(public.connexion_autorisee('ABC123:A-V1'), true, 'serveur : un succès efface le compteur');
 reset role;
 
+-- ---- Migration 0012 : essai compté avant la tentative, limite par IP ----
+set local role authenticated;
+select test.refuse($$select public.tenter_connexion('X:Y')$$, 'utilisateur : n''appelle pas tenter_connexion');
+select test.refuse($$select public.essai_ip_autorise('connexion:abcdef12', 5, 15)$$, 'utilisateur : n''appelle pas la limite IP');
+select test.refuse($$select * from public.essais_ip$$, 'utilisateur : ne lit pas les essais IP');
+reset role;
+set local role anon;
+select test.refuse($$select public.tenter_connexion('X:Y')$$, 'anonyme : n''appelle pas tenter_connexion');
+reset role;
+
+set local role service_role;
+select test.egal((select bool_and(public.tenter_connexion('ABC123:B-V1')) from generate_series(1, 5)), true,
+  'serveur : les 5 premiers essais passent');
+select test.egal(public.tenter_connexion('ABC123:B-V1'), false, 'serveur : le 6e essai est refusé (bloqué 15 min)');
+select test.egal((select echecs from public.connexions_echouees where identifiant = 'ABC123:B-V1'), 5,
+  'serveur : un essai refusé n''est pas compté');
+-- Après 5 échecs, chaque échec rebloque : on simule l'attente avant chacun.
+update public.connexions_echouees set bloque_jusqua = now() - interval '1 second' where identifiant = 'ABC123:B-V1';
+select test.egal(public.tenter_connexion('ABC123:B-V1'), true, 'serveur : essai permis après l''attente');
+update public.connexions_echouees set bloque_jusqua = now() - interval '1 second' where identifiant = 'ABC123:B-V1';
+select test.egal(public.tenter_connexion('ABC123:B-V1'), true, 'serveur : essai permis après l''attente');
+update public.connexions_echouees set bloque_jusqua = now() - interval '1 second' where identifiant = 'ABC123:B-V1';
+select test.egal(public.tenter_connexion('ABC123:B-V1'), true, 'serveur : essai permis après l''attente');
+update public.connexions_echouees set bloque_jusqua = now() - interval '1 second' where identifiant = 'ABC123:B-V1';
+select test.egal(public.tenter_connexion('ABC123:B-V1'), true, 'serveur : essai permis après l''attente');
+update public.connexions_echouees set bloque_jusqua = now() - interval '1 second' where identifiant = 'ABC123:B-V1';
+select test.egal(public.tenter_connexion('ABC123:B-V1'), true, 'serveur : essai permis après l''attente');
+select test.egal((select bloque_jusqua between now() + interval '59 minutes' and now() + interval '61 minutes'
+  from public.connexions_echouees where identifiant = 'ABC123:B-V1'), true, 'serveur : 10 essais, blocage de 1 heure');
+select public.noter_connexion('ABC123:B-V1', true);
+select test.egal(public.tenter_connexion('ABC123:B-V1'), true, 'serveur : un succès remet à zéro');
+select test.egal((select count(*) filter (where ok) from (select public.essai_ip_autorise('connexion:abcdef12', 3, 15) ok
+  from generate_series(1, 5)) x), 3::bigint, 'serveur : limite IP, 3 essais sur 5 permis');
+select test.egal(public.essai_ip_autorise('connexion:autre1234', 3, 15), true, 'serveur : une autre adresse n''est pas limitée');
+reset role;
+
 \echo 'pompistes.sql : tous les cas passent.'
 rollback;

@@ -3,21 +3,30 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
+import { essaiIpAutorise } from "@/lib/limites";
 import {
+  ancienMotDePassePompiste,
   emailPompiste,
   FORMAT_CODE_ENTREPRISE,
   FORMAT_CODE_PERSONNEL,
   FORMAT_MATRICULE,
   identifiantPompiste,
   motDePassePompiste,
+  secretPompisteConfigure,
 } from "@/lib/pompiste";
 
 export type EtatConnexion = { erreur?: string };
 
-// N'accepte qu'un chemin interne, pour éviter une redirection vers un autre site.
+// N'accepte qu'un chemin interne connu, pour éviter une redirection vers un
+// autre site (« //site », « /\site », tabulations… sont tous refusés).
+const DEBUTS_PERMIS = ["/tableau-de-bord", "/equipe", "/stations", "/ma-station", "/mon-service", "/admin", "/administration", "/mot-de-passe"];
 function cheminSur(suite: FormDataEntryValue | null): string {
   const v = typeof suite === "string" ? suite : "";
-  return v.startsWith("/") && !v.startsWith("//") ? v : "/tableau-de-bord";
+  if (!/^\/[A-Za-z0-9\-/?=&%._]*$/.test(v) || v.startsWith("//")) return "/tableau-de-bord";
+  const base = "https://ecarto.invalid";
+  const u = new URL(v, base);
+  if (u.origin !== base) return "/tableau-de-bord";
+  return DEBUTS_PERMIS.some((d) => u.pathname === d || u.pathname.startsWith(`${d}/`)) ? u.pathname + u.search : "/tableau-de-bord";
 }
 
 export async function seConnecter(
@@ -27,6 +36,10 @@ export async function seConnecter(
   const email = String(formData.get("email") ?? "").trim();
   const motDePasse = String(formData.get("mot_de_passe") ?? "");
   if (!email || !motDePasse) return { erreur: "Saisissez l’e-mail et le mot de passe." };
+  if (email.length > 254 || motDePasse.length > 72) return { erreur: "Identifiants incorrects." };
+  if (!(await essaiIpAutorise("connexion", 20, 15))) {
+    return { erreur: "Trop d’essais depuis cette connexion. Réessayez dans un quart d’heure." };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password: motDePasse });
@@ -55,9 +68,15 @@ export async function seConnecterPompiste(
   if (!FORMAT_CODE_PERSONNEL.test(code)) return { erreur: "Le code personnel compte 6 chiffres." };
   if (!cleSecreteConfiguree()) return { erreur: "Connexion des pompistes indisponible : serveur non configuré." };
 
+  if (!(await essaiIpAutorise("pompiste", 30, 15))) {
+    return { erreur: "Trop d’essais depuis ce téléphone. Réessayez dans un quart d’heure." };
+  }
+
   const admin = createAdminClient();
   const identifiant = identifiantPompiste(entreprise, matricule);
-  const { data: autorisee, error: erreurVerrou } = await admin.rpc("connexion_autorisee", {
+  // L'essai est compté AVANT la tentative, dans une opération verrouillée :
+  // des requêtes simultanées ne peuvent pas dépasser la limite.
+  const { data: autorisee, error: erreurVerrou } = await admin.rpc("tenter_connexion", {
     p_identifiant: identifiant,
   });
   if (erreurVerrou) return { erreur: "Connexion impossible pour l’instant. Réessayez." };
@@ -66,12 +85,17 @@ export async function seConnecterPompiste(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email: emailPompiste(entreprise, matricule),
-    password: motDePassePompiste(entreprise, code),
-  });
-  await admin.rpc("noter_connexion", { p_identifiant: identifiant, p_reussie: !error });
+  const email = emailPompiste(entreprise, matricule);
+  const nouveau = motDePassePompiste(entreprise, matricule, code);
+  let { data, error } = await supabase.auth.signInWithPassword({ email, password: nouveau });
+  // Compte créé avant la revue de sécurité : on essaie l'ancienne forme,
+  // puis on passe le compte à la nouvelle (une seule fois).
+  if (error && secretPompisteConfigure()) {
+    ({ data, error } = await supabase.auth.signInWithPassword({ email, password: ancienMotDePassePompiste(entreprise, code) }));
+    if (!error && data.user) await admin.auth.admin.updateUserById(data.user.id, { password: nouveau });
+  }
   if (error) return { erreur: "Matricule ou code incorrect." };
+  await admin.rpc("noter_connexion", { p_identifiant: identifiant, p_reussie: true });
 
   redirect("/mon-service");
 }

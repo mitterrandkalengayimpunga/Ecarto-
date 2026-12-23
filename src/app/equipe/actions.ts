@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
-import { estDirection, lireSession, LIBELLES_ROLES } from "@/lib/membre";
+import { estDirection, lireSessionActive, LIBELLES_ROLES } from "@/lib/membre";
 import { motDePasseProvisoire } from "@/lib/mot-de-passe";
 import {
   codeProvisoire,
@@ -34,13 +34,13 @@ const ROLES_AJOUTABLES: readonly RoleMembre[] = [
 ];
 
 function texte(formData: FormData, nom: string): string {
-  return String(formData.get(nom) ?? "").trim();
+  return String(formData.get(nom) ?? "").trim().slice(0, 200);
 }
 
 // Contrôle rapide côté serveur. La vraie barrière reste la RLS : toutes les
 // écritures ci-dessous passent par le client de l'utilisateur connecté.
 async function direction() {
-  const session = await lireSession();
+  const session = await lireSessionActive();
   if (!session?.membre || !estDirection(session.membre)) return null;
   return session.membre;
 }
@@ -96,7 +96,7 @@ export async function ajouterMembre(_etat: EtatEquipe, formData: FormData): Prom
   // 1. Le compte de connexion (seul le serveur peut le créer).
   const admin = createAdminClient();
   const code = pompiste ? codeProvisoire() : "";
-  const motDePasse = pompiste ? motDePassePompiste(entreprise.code_connexion, code) : motDePasseProvisoire();
+  const motDePasse = pompiste ? motDePassePompiste(entreprise.code_connexion, matricule, code) : motDePasseProvisoire();
   const { data: cree, error: erreurCompte } = await admin.auth.admin.createUser({
     email: pompiste ? emailPompiste(entreprise.code_connexion, matricule) : email,
     password: motDePasse,
@@ -230,7 +230,7 @@ export async function nouveauCode(_etat: EtatEquipe, formData: FormData): Promis
   const admin = createAdminClient();
   const code = codeProvisoire();
   const { error } = await admin.auth.admin.updateUserById(membre.user_id, {
-    password: motDePassePompiste(entreprise.code_connexion, code),
+    password: motDePassePompiste(entreprise.code_connexion, membre.matricule, code),
     app_metadata: { mot_de_passe_provisoire: true },
   });
   if (error) return { erreur: "Le code n’a pas pu être changé." };

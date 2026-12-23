@@ -1,6 +1,7 @@
 "use server";
 
 import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
+import { essaiIpAutorise } from "@/lib/limites";
 import {
   estEmailProfessionnel,
   FORMAT_EMAIL,
@@ -98,6 +99,11 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
 
   if (!cleSecreteConfiguree()) {
     return { erreur: "L’inscription en ligne n’est pas encore ouverte. Contactez l’équipe Ecarto.", valeurs };
+  }
+
+  // Frein par connexion : 3 demandes par heure depuis une même adresse IP.
+  if (!(await essaiIpAutorise("inscription", 3, 60))) {
+    return { erreur: "Trop de demandes depuis cette connexion. Réessayez dans une heure.", valeurs };
   }
 
   const admin = createAdminClient();

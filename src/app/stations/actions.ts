@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { estDirection, lireSession } from "@/lib/membre";
+import { estDirection, lireSessionActive } from "@/lib/membre";
 
 export type EtatFormulaire = { erreur?: string; ok?: string };
 
@@ -10,7 +10,7 @@ export type EtatFormulaire = { erreur?: string; ok?: string };
 // la RLS : un vendeur qui appellerait cette action directement serait
 // refusé par la base.
 async function directionOuErreur() {
-  const session = await lireSession();
+  const session = await lireSessionActive();
   if (!session?.membre || !estDirection(session.membre)) {
     return { erreur: "Accès réservé à la direction." } as const;
   }
@@ -24,9 +24,9 @@ export async function ajouterStation(
   const acces = await directionOuErreur();
   if ("erreur" in acces) return { erreur: acces.erreur };
 
-  const nom = String(formData.get("nom") ?? "").trim();
-  const ville = String(formData.get("ville") ?? "").trim() || null;
-  const adresse = String(formData.get("adresse") ?? "").trim() || null;
+  const nom = String(formData.get("nom") ?? "").trim().slice(0, 80);
+  const ville = String(formData.get("ville") ?? "").trim().slice(0, 80) || null;
+  const adresse = String(formData.get("adresse") ?? "").trim().slice(0, 200) || null;
   if (!nom) return { erreur: "Le nom de la station est obligatoire." };
 
   const supabase = await createClient();

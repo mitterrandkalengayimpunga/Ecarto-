@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { interfaceDuRole, lireSession } from "@/lib/membre";
 import { codeTropSimple, FORMAT_CODE_PERSONNEL, motDePassePompiste } from "@/lib/pompiste";
+import { motDePasseFort } from "@/lib/inscription";
 
 export type EtatMotDePasse = { erreur?: string };
 
@@ -31,9 +32,11 @@ export async function changerMotDePasse(
       .eq("id", session.membre.entreprise_id)
       .single();
     if (!entreprise) return { erreur: "Le code n’a pas pu être changé." };
-    motDePasse = motDePassePompiste(entreprise.code_connexion, nouveau);
+    motDePasse = motDePassePompiste(entreprise.code_connexion, session.membre.matricule, nouveau);
   } else {
-    if (nouveau.length < 10) return { erreur: "Au moins 10 caractères." };
+    if (!motDePasseFort(nouveau, session.email)) {
+      return { erreur: "Au moins 12 caractères, avec une majuscule, une minuscule, un chiffre et un symbole." };
+    }
     if (nouveau !== confirmation) return { erreur: "Les deux saisies ne sont pas identiques." };
   }
 

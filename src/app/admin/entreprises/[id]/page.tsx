@@ -118,7 +118,7 @@ export default async function FicheEntreprise({ params }: PageProps<"/admin/entr
               </a>
             )}
             {c.email && (
-              <a href={`mailto:${c.email}`} className={boutonSecondaire}>
+              <a href={`mailto:${encodeURIComponent(c.email)}`} className={boutonSecondaire}>
                 <Mail size={16} strokeWidth={1.75} aria-hidden /> E-mail
               </a>
             )}

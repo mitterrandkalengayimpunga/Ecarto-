@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { estOperateur, lireSession } from "@/lib/membre";
+import { estOperateur, lireSessionActive } from "@/lib/membre";
 import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
 import { motDePasseProvisoire } from "@/lib/mot-de-passe";
 
@@ -12,7 +12,7 @@ export type EtatInscription = {
 };
 
 function texte(formData: FormData, nom: string): string {
-  return String(formData.get(nom) ?? "").trim();
+  return String(formData.get(nom) ?? "").trim().slice(0, 200);
 }
 
 export async function inscrireEntreprise(
@@ -20,7 +20,7 @@ export async function inscrireEntreprise(
   formData: FormData,
 ): Promise<EtatInscription> {
   // 1. Seul un opérateur Ecarto actif peut inscrire une entreprise.
-  const session = await lireSession();
+  const session = await lireSessionActive();
   if (!session || !(await estOperateur(session.userId))) {
     return { erreur: "Accès réservé à l’équipe Ecarto." };
   }
@@ -99,7 +99,7 @@ export type EtatTraitement = {
 //   choisi par lui, compte bloqué) → débloqué puis rattaché ;
 // - demande ancienne (avant 0009) : compte créé ici, mot de passe provisoire.
 export async function accepterDemande(_etat: EtatTraitement, formData: FormData): Promise<EtatTraitement> {
-  const session = await lireSession();
+  const session = await lireSessionActive();
   if (!session || !(await estOperateur(session.userId))) return { erreur: "Accès réservé à l’équipe Ecarto." };
   if (!cleSecreteConfiguree()) return { erreur: "Le serveur n’est pas configuré (clé secrète absente)." };
 
@@ -172,7 +172,7 @@ export async function accepterDemande(_etat: EtatTraitement, formData: FormData)
 }
 
 export async function refuserDemande(_etat: EtatTraitement, formData: FormData): Promise<EtatTraitement> {
-  const session = await lireSession();
+  const session = await lireSessionActive();
   if (!session || !(await estOperateur(session.userId))) return { erreur: "Accès réservé à l’équipe Ecarto." };
   const motif = texte(formData, "motif").slice(0, 500);
   if (motif.length < 3) return { erreur: "Indiquez le motif du refus." };
