@@ -34,6 +34,11 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - L'équipe Ecarto la traite dans `/administration` : accepter (compte débloqué + `accepter_demande`, tout ou rien ; anciennes demandes sans compte : mot de passe provisoire) ou refuser avec un motif (compte bloqué supprimé). Une seule demande en attente par RCCM ; un RCCM ne s'inscrit qu'une fois.
 - Panneau clair, une colonne, en-tête clair (photo de station prévue, à fournir) ; inscription en 3 étapes (entreprise, siège et activité, compte) ; boutons connexion/inscription en bas.
 
+## Alertes et vérification des inscriptions
+- Nouvelle demande → `alerterNouvelleDemande` (`src/lib/notifications.ts`, après la réponse) : e-mail Resend aux admins et opérateurs (ou `EMAIL_ALERTES`), expéditeur de test Resend tant qu'aucun domaine n'est vérifié ; WhatsApp facultatif par CallMeBot (`WHATSAPP_ALERTE_TELEPHONE`, `WHATSAPP_ALERTE_CLE`).
+- `/administration` : boutons WhatsApp (message prérempli), Appeler, E-mail pour vérifier ; case « vérifiée » obligatoire (revérifiée par le serveur) avant d'accepter ; après acceptation, boutons pour prévenir l'entreprise.
+- Le propriétaire est aussi opérateur (table `operateurs`), sinon `/administration` lui est refusée.
+
 ## Espace admin du propriétaire (migration 0011)
 - `/admin` : vue d'ensemble, entreprises (recherche, filtres, tri, 25 par page, export CSV), fiche entreprise, abonnements (revenu mensuel ESTIMÉ), paiements, journal. `/administration` reste pour les demandes d'inscription.
 - Accès : table `admins` (ajout à la main en SQL, personne ne la lit depuis le site), `est_admin()`. Trois portes : proxy (session), `exigerAdmin()` dans le layout et chaque lecture (non-admin = 404), `adminConnecte()` dans chaque action ; la base revérifie dans `admin_*`.

@@ -8,14 +8,20 @@ export function emailConfigure(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_EXPEDITEUR);
 }
 
+// Expéditeur de test de Resend : sans domaine vérifié, il ne peut écrire
+// qu'à l'adresse du compte Resend lui-même (suffisant pour les alertes au
+// propriétaire, pas pour écrire aux clients).
+export const EXPEDITEUR_TEST = "Ecarto <onboarding@resend.dev>";
+
 export async function envoyerEmail(message: {
   a: string[];
   sujet: string;
   html: string;
   texte: string;
+  de?: string;
 }): Promise<void> {
   const cle = process.env.RESEND_API_KEY;
-  const expediteur = process.env.EMAIL_EXPEDITEUR;
+  const expediteur = message.de ?? process.env.EMAIL_EXPEDITEUR;
   if (!cle || !expediteur) throw new Error("RESEND_API_KEY ou EMAIL_EXPEDITEUR manque.");
 
   const reponse = await fetch("https://api.resend.com/emails", {

@@ -2,6 +2,8 @@
 
 import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
 import { essaiIpAutorise } from "@/lib/limites";
+import { alerterNouvelleDemande } from "@/lib/notifications";
+import { after } from "next/server";
 import {
   estEmailProfessionnel,
   FORMAT_EMAIL,
@@ -148,5 +150,7 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
     }
     return { erreur: "La demande n’a pas pu être enregistrée. Vérifiez les champs et réessayez.", valeurs };
   }
+  // Alerte à l'équipe Ecarto (e-mail, WhatsApp), envoyée après la réponse.
+  after(() => alerterNouvelleDemande(d));
   return { envoyee: { entreprise: d.raison_sociale, email: d.email } };
 }

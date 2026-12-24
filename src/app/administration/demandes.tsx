@@ -7,7 +7,41 @@ import {
   type EtatTraitement,
 } from "@/app/administration/actions";
 
+import { Mail, MessageCircle, Phone } from "lucide-react";
+import { lienWhatsApp } from "@/lib/admin/abonnement";
+
 const champ = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-base";
+const SITE = "https://ecarto.vercel.app";
+const bouton =
+  "inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-800 hover:bg-slate-50";
+
+// Boutons de contact : WhatsApp (message prérempli), appel, e-mail (prérempli).
+function Contacter({ telephone, email, sujet, message }: { telephone: string; email: string | null; sujet: string; message: string }) {
+  const wa = lienWhatsApp(telephone);
+  const chiffres = telephone.replace(/[^\d+]/g, "");
+  return (
+    <div className="flex flex-wrap gap-2">
+      {wa && (
+        <a href={`${wa}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className={bouton}>
+          <MessageCircle size={16} strokeWidth={1.75} aria-hidden /> WhatsApp
+        </a>
+      )}
+      {chiffres && (
+        <a href={`tel:${chiffres}`} className={bouton}>
+          <Phone size={16} strokeWidth={1.75} aria-hidden /> Appeler
+        </a>
+      )}
+      {email && (
+        <a
+          href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(message)}`}
+          className={bouton}
+        >
+          <Mail size={16} strokeWidth={1.75} aria-hidden /> E-mail
+        </a>
+      )}
+    </div>
+  );
+}
 
 export type DemandeAffichee = {
   id: string;
@@ -39,7 +73,7 @@ export function CarteDemande({ d }: { d: DemandeAffichee }) {
     const { entreprise, email, motDePasse } = etatOk.succes;
     return (
       <li role="status" className="rounded-xl border border-juste bg-green-50 p-4 text-sm">
-        <p className="font-semibold text-juste">« {entreprise}   » est inscrite.</p>
+        <p className="font-semibold text-juste">« {entreprise} » est inscrite.</p>
         {motDePasse ? (
           <>
             <p className="mt-1">Remettez ces identifiants au directeur général :</p>
@@ -57,6 +91,15 @@ export function CarteDemande({ d }: { d: DemandeAffichee }) {
             mot de passe choisi lors de la demande.
           </p>
         )}
+        <p className="mt-3 font-medium text-slate-800">Prévenir l’entreprise :</p>
+        <div className="mt-2">
+          <Contacter
+            telephone={d.dg_telephone || d.telephone}
+            email={d.email}
+            sujet="Votre compte Ecarto est activé"
+            message={`Bonjour ${d.dg_nom_complet}, votre compte Ecarto pour ${entreprise} est activé. Connectez-vous sur ${SITE}/connexion avec l’adresse ${email}${motDePasse ? " et le mot de passe provisoire que nous vous avons remis" : " et le mot de passe choisi lors de l’inscription"}. Vous avez 14 jours d’essai. L’équipe Ecarto`}
+          />
+        </div>
       </li>
     );
   }
@@ -95,12 +138,41 @@ export function CarteDemande({ d }: { d: DemandeAffichee }) {
         {ligne("Message", d.message)}
       </dl>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50/60 p-3">
+        <p className="text-sm font-medium text-amber-900">1. Vérifier que la demande vient bien de l’entreprise</p>
+        <p className="mt-0.5 text-xs text-amber-900/80">Appelez ou écrivez au numéro et à l’adresse indiqués avant d’accepter.</p>
+        <div className="mt-2 flex flex-col gap-2">
+          <Contacter
+            telephone={d.telephone}
+            email={d.email}
+            sujet={`Ecarto : confirmation de votre demande d’inscription (${d.raison_sociale})`}
+            message={`Bonjour, ici l’équipe Ecarto. Nous avons reçu la demande d’inscription de ${d.raison_sociale} (RCCM ${d.rccm}) avec l’adresse ${d.email}. Pouvez-vous confirmer que cette demande vient bien de vous ? Merci.`}
+          />
+          {d.dg_telephone && d.dg_telephone !== d.telephone && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-slate-600">Directeur général :</span>
+              <Contacter
+                telephone={d.dg_telephone}
+                email={d.dg_email}
+                sujet={`Ecarto : confirmation de votre demande d’inscription (${d.raison_sociale})`}
+                message={`Bonjour ${d.dg_nom_complet}, ici l’équipe Ecarto. Nous avons reçu la demande d’inscription de ${d.raison_sociale} (RCCM ${d.rccm}). Pouvez-vous confirmer que vous en êtes à l’origine ? Merci.`}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      <p className="mt-4 text-sm font-medium text-slate-800">2. Décider</p>
+      <div className="mt-2 grid gap-3 sm:grid-cols-2">
         <form action={accepter} className="flex flex-col gap-2 rounded-lg bg-slate-50 p-3">
           <input type="hidden" name="id" value={d.id} />
           <label className="flex flex-col gap-1 text-sm font-medium">
             Matricule du directeur
             <input name="matricule" required placeholder="DG001" autoCapitalize="characters" className={champ} />
+          </label>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="verifiee" value="oui" required className="mt-1 size-4 accent-marque" />
+            <span>J’ai vérifié la demande auprès de l’entreprise (appel, WhatsApp ou e-mail).</span>
           </label>
           <button
             type="submit"

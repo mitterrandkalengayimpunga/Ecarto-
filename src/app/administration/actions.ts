@@ -108,6 +108,9 @@ export async function accepterDemande(_etat: EtatTraitement, formData: FormData)
   if (!/^[A-Z0-9-]{2,20}$/.test(matricule)) {
     return { erreur: "Matricule du directeur : 2 à 20 lettres, chiffres ou tirets (ex. DG001)." };
   }
+  if (formData.get("verifiee") !== "oui") {
+    return { erreur: "Vérifiez d’abord la demande auprès de l’entreprise (appel, WhatsApp ou e-mail), puis cochez la case." };
+  }
 
   const admin = createAdminClient();
   const { data: d } = await admin
