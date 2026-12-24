@@ -2,6 +2,7 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { Logo } from "@/components/logo";
 import { PanneauAcces, type Acces } from "@/components/acces/panneau";
+import { jetonFormulaire } from "@/lib/anti-robot";
 
 // Page d'accueil publique : ce que fait Ecarto, pour qui, et l'accès.
 // Téléphone d'abord : une colonne, gros boutons, rien à télécharger.
@@ -113,9 +114,11 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
   const entreprise =
     typeof q.entreprise === "string" && /^[0-9A-Fa-f]{6}$/.test(q.entreprise) ? q.entreprise.toUpperCase() : "";
 
+  const jeton = acces === "inscription" ? jetonFormulaire() : "";
+
   return (
     <div className="flex flex-1 flex-col">
-      {acces && <PanneauAcces acces={acces} mode={mode} entreprise={entreprise} />}
+      {acces && <PanneauAcces acces={acces} mode={mode} entreprise={entreprise} jeton={jeton} />}
 
       {/* ---- Bannière ------------------------------------------------ */}
       <section className="relative isolate overflow-hidden bg-marque text-white">

@@ -5,7 +5,7 @@ import { changerMotDePasse, type EtatMotDePasse } from "@/app/mot-de-passe/actio
 
 const champ = "rounded-lg border border-slate-300 bg-white px-3 py-3 text-base";
 
-export function FormulaireMotDePasse({ pompiste = false }: { pompiste?: boolean }) {
+export function FormulaireMotDePasse({ pompiste = false, provisoire = true }: { pompiste?: boolean; provisoire?: boolean }) {
   const [etat, action, enCours] = useActionState<EtatMotDePasse, FormData>(
     changerMotDePasse,
     {},
@@ -15,6 +15,20 @@ export function FormulaireMotDePasse({ pompiste = false }: { pompiste?: boolean 
     : { minLength: 12, maxLength: 72 };
   return (
     <form action={action} className="flex flex-col gap-4">
+      {!provisoire && (
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {pompiste ? "Code actuel" : "Mot de passe actuel"}
+          <input
+            name="actuel"
+            type="password"
+            autoComplete="current-password"
+            required
+            maxLength={72}
+            className={champ}
+            {...(pompiste ? { inputMode: "numeric" as const } : {})}
+          />
+        </label>
+      )}
       <label className="flex flex-col gap-1 text-sm font-medium">
         {pompiste ? "Nouveau code (6 chiffres)" : "Nouveau mot de passe"}
         <input name="nouveau" type="password" autoComplete="new-password" required className={champ} {...attributs} />

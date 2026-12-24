@@ -41,7 +41,7 @@ async function destinataires(): Promise<string[]> {
   return [...new Set(emails.filter((e): e is string => Boolean(e)))];
 }
 
-export async function alerterNouvelleDemande(d: Demande): Promise<void> {
+export async function alerterNouvelleDemande(d: Demande, note?: string): Promise<void> {
   const lien = `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://ecarto.vercel.app"}/administration`;
   const lignes: [string, string][] = [
     ["Entreprise", d.raison_sociale],
@@ -54,6 +54,7 @@ export async function alerterNouvelleDemande(d: Demande): Promise<void> {
   ];
   const texte = [
     `Nouvelle demande d’inscription sur ${siteConfig.nom}.`,
+    ...(note ? ["", `⚠ ${note}`] : []),
     "",
     ...lignes.map(([k, v]) => `${k} : ${v}`),
     "",
@@ -70,10 +71,10 @@ export async function alerterNouvelleDemande(d: Demande): Promise<void> {
           ? envoyerEmail({
               a,
               de: process.env.EMAIL_EXPEDITEUR || EXPEDITEUR_TEST,
-              sujet: `Nouvelle inscription : ${d.raison_sociale}`,
+              sujet: `${note ? "À vérifier" : "Nouvelle inscription"} : ${d.raison_sociale}`,
               texte,
               html: `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#0f172a">
-<p><b>Nouvelle demande d’inscription</b> sur ${siteConfig.nom}.</p>
+<p><b>Nouvelle demande d’inscription</b> sur ${siteConfig.nom}.</p>${note ? `<p style="color:#b45309"><b>${echapper(note)}</b></p>` : ""}
 <table style="border-collapse:collapse">${lignes
                 .map(
                   ([k, v]) =>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, LogOut, type LucideIcon } from "lucide-react";
+import { AlertTriangle, CheckCircle2, KeyRound, LogOut, type LucideIcon } from "lucide-react";
 import { seDeconnecter } from "@/app/actions/auth";
 import { Logo } from "@/components/logo";
 import { instant } from "@/lib/admin/abonnement";
@@ -38,6 +38,14 @@ export function EnTete({
             <p className="truncate text-sm font-medium text-slate-900">{nom}</p>
             {role && <p className="truncate text-xs text-slate-500">{role}</p>}
           </div>
+          <Link
+            href="/mot-de-passe"
+            className="grid size-9 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-white hover:text-slate-900"
+            aria-label="Changer mon mot de passe"
+            title="Changer mon mot de passe"
+          >
+            <KeyRound size={17} strokeWidth={1.75} aria-hidden />
+          </Link>
           <form action={seDeconnecter}>
             <button
               className="grid size-9 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-white hover:text-slate-900"

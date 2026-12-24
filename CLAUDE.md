@@ -59,7 +59,9 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - Redirection après connexion : liste blanche de chemins internes (`cheminSur`).
 - Mot de passe provisoire : bloqué par le proxy ET par `exigerRole` / `lireSessionActive` (actions serveur).
 - En-têtes (`next.config.ts`) : CSP, frame-ancestors 'none', X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, HSTS. Une nouvelle source externe (image, API) doit être ajoutée à la CSP.
-- Reste à faire : vérification de l'e-mail à l'inscription (quand le domaine Resend sera vérifié), captcha si abus, réglages Supabase Auth (mots de passe fuités, réauthentification).
+- Changer son mot de passe (`/mot-de-passe`, clé dans l'en-tête) : l'ancien mot de passe (ou code) est exigé hors mot de passe provisoire, vérifié par un client jetable ; limite 10/15 min par IP ; les autres appareils sont déconnectés.
+- Inscription : champ piège `site_web` + jeton signé (`src/lib/anti-robot.ts`, 5 s à 24 h) au lieu d'un captcha. Adresse déjà liée à un compte : même réponse qu'une réussite (aucune énumération), l'équipe Ecarto est alertée.
+- Reste à faire : vérification de l'e-mail à l'inscription (quand le domaine Resend sera vérifié ; en attendant, vérification manuelle par appel ou WhatsApp avant d'accepter), réglages Supabase Auth dans le tableau de bord (mots de passe fuités, réauthentification).
 
 ## Interfaces par rôle (jour + 7 derniers jours)
 - Vendeur → `/mon-service`, chef de site → `/ma-station`, direction et agent comptable → `/tableau-de-bord` (+ `/equipe` et `/stations` pour la direction, liens via `liensNavigation`). `exigerRole()` (src/lib/membre.ts) renvoie chacun vers la sienne.

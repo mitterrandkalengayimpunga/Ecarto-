@@ -16,7 +16,7 @@ async function empreinteIp(): Promise<string> {
 
 // Vrai si l'essai est permis. Contrôle secondaire : sans clé secrète ou si
 // la base ne répond pas, on laisse passer (les autres protections restent).
-export async function essaiIpAutorise(action: "connexion" | "pompiste" | "inscription", max: number, minutes: number) {
+export async function essaiIpAutorise(action: "connexion" | "pompiste" | "inscription" | "mot-de-passe", max: number, minutes: number) {
   if (!cleSecreteConfiguree()) return true;
   const { data, error } = await createAdminClient().rpc("essai_ip_autorise", {
     p_cle: `${action}:${await empreinteIp()}`,

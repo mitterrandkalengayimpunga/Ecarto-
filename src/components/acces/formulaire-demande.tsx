@@ -48,7 +48,7 @@ function AlerteEmail({ email }: { email: string }) {
 // 1. identité légale (RCCM…), 2. siège, activité, directeur général,
 // 3. compte de l'entreprise (e-mail professionnel + mot de passe fort).
 // Validée ensuite par l'équipe Ecarto.
-export function FormulaireDemande({ lienConnexion }: { lienConnexion: string }) {
+export function FormulaireDemande({ lienConnexion, jeton: jetonAntiRobot }: { lienConnexion: string; jeton: string }) {
   const [etat, action, enCours] = useActionState<EtatDemande, FormData>(deposerDemande, {});
   // Mots de passe gardés dans le navigateur seulement (le serveur ne les
   // renvoie jamais) : pas besoin de les retaper après une erreur.
@@ -84,6 +84,7 @@ export function FormulaireDemande({ lienConnexion }: { lienConnexion: string }) 
       action={action}
       enCours={enCours}
       lienConnexion={lienConnexion}
+      jetonAntiRobot={jetonAntiRobot}
       motDePasse={motDePasse}
       setMotDePasse={setMotDePasse}
       confirmation={confirmation}
@@ -97,6 +98,7 @@ function Etapes({
   action,
   enCours,
   lienConnexion,
+  jetonAntiRobot,
   motDePasse,
   setMotDePasse,
   confirmation,
@@ -106,6 +108,7 @@ function Etapes({
   action: (f: FormData) => void;
   enCours: boolean;
   lienConnexion: string;
+  jetonAntiRobot: string;
   motDePasse: string;
   setMotDePasse: (v: string) => void;
   confirmation: string;
@@ -170,6 +173,7 @@ function Etapes({
         }
       }}
     >
+      <input type="hidden" name="jeton" value={jetonAntiRobot} />
       {/* Piège à robots, invisible pour un humain. */}
       <input type="text" name="site_web" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
 

@@ -2,6 +2,7 @@
 
 import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
 import { essaiIpAutorise } from "@/lib/limites";
+import { jetonValide } from "@/lib/anti-robot";
 import { alerterNouvelleDemande } from "@/lib/notifications";
 import { after } from "next/server";
 import {
@@ -17,7 +18,7 @@ import {
 // Compte du directeur bloqué jusqu'à la validation par l'équipe Ecarto
 // (100 ans : débloqué explicitement à l'acceptation).
 const BLOCAGE_EN_ATTENTE = "876000h";
-const CHAMPS_SECRETS = new Set(["mot_de_passe", "confirmation"]);
+const CHAMPS_SECRETS = new Set(["mot_de_passe", "confirmation", "jeton", "site_web"]);
 
 export type EtatDemande = {
   erreur?: string;
@@ -99,6 +100,11 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
   if (formData.get("certification") !== "oui")
     return faute("certification", "Cochez la case pour certifier les informations.");
 
+  // Jeton signé à l'affichage : faux, trop vieux ou renvoyé trop vite.
+  if (!jetonValide(formData)) {
+    return { erreur: "Le formulaire a expiré ou a été envoyé trop vite. Rechargez la page et réessayez.", valeurs };
+  }
+
   if (!cleSecreteConfiguree()) {
     return { erreur: "L’inscription en ligne n’est pas encore ouverte. Contactez l’équipe Ecarto.", valeurs };
   }
@@ -135,7 +141,12 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
   });
   if (erreurCompte || !cree.user) {
     const existe = erreurCompte?.code === "email_exists" || erreurCompte?.status === 422;
-    if (existe) return faute("email", "Un compte Ecarto existe déjà avec cet e-mail. Connectez-vous ou utilisez une autre adresse.");
+    // Ne pas révéler qu'un compte existe : même réponse qu'une réussite,
+    // et l'équipe Ecarto est prévenue pour rappeler l'entreprise.
+    if (existe) {
+      after(() => alerterNouvelleDemande(d, "Adresse déjà liée à un compte Ecarto : aucune demande créée. Rappelez l’entreprise."));
+      return { envoyee: { entreprise: d.raison_sociale, email: d.email } };
+    }
     if (erreurCompte?.code === "weak_password")
       return faute("mot_de_passe", "Mot de passe refusé car trop courant. Choisissez-en un autre.");
     return { erreur: "La demande n’a pas pu être enregistrée. Réessayez dans un instant.", valeurs };

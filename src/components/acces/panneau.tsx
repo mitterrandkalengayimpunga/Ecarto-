@@ -15,10 +15,12 @@ export function PanneauAcces({
   acces,
   mode,
   entreprise,
+  jeton,
 }: {
   acces: Acces;
   mode: "pompiste" | "email";
   entreprise: string;
+  jeton: string;
 }) {
   const lienConnexion = (m: string) =>
     `/?acces=connexion&mode=${m}${entreprise ? `&entreprise=${entreprise}` : ""}`;
@@ -70,7 +72,7 @@ export function PanneauAcces({
                     Trois étapes. L’équipe Ecarto vérifie le RCCM, puis active le compte de votre entreprise.
                   </p>
                 </div>
-                <FormulaireDemande lienConnexion={lienConnexion("email")} />
+                <FormulaireDemande lienConnexion={lienConnexion("email")} jeton={jeton} />
               </div>
             ) : (
               <div className="flex flex-col gap-5">
