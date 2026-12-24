@@ -225,7 +225,7 @@ export async function donneesStation(): Promise<DonneesStation> {
     const id = v.vendeur_id ?? "?";
     const ligne = parVendeur.get(id) ?? {
       id,
-      nom: nomMembre.get(id) ?? "Vendeur",
+      nom: nomMembre.get(id) ?? "Pompiste",
       station: nomStation.get(v.station_id ?? "") ?? "",
       litres: 0,
       ecartCaisse: 0,

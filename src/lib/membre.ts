@@ -49,7 +49,7 @@ export function estDirection(membre: Membre | null): boolean {
 }
 
 export const LIBELLES_ROLES: Record<Membre["role"], string> = {
-  vendeur: "Vendeur",
+  vendeur: "Pompiste",
   chef_site: "Chef de site",
   comptable: "Comptable général",
   agent_comptable: "Agent comptable",
