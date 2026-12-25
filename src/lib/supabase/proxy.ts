@@ -4,7 +4,7 @@ import type { Database } from "@/lib/types";
 import { supabaseConfigure, supabasePublishableKey, supabaseUrl } from "@/lib/env";
 
 // Pages accessibles sans être connecté.
-const PAGES_PUBLIQUES = ["/", "/connexion", "/a-propos", "/contact"];
+const PAGES_PUBLIQUES = ["/", "/connexion", "/fonctionnement", "/offres", "/a-propos", "/contact"];
 const PAGE_MOT_DE_PASSE = "/mot-de-passe";
 
 // Rafraîchit la session Supabase à chaque requête et renvoie vers
