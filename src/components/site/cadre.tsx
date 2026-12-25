@@ -225,21 +225,62 @@ export function CorpsPage({
   );
 }
 
-// Pied de page sobre : pas de liste qui répète les onglets du menu.
+// Pied de page : présentation, puis trois colonnes Produit, Ecarto, Accès.
+const COLONNES_PIED: { titre: string; liens: { libelle: string; href: string }[] }[] = [
+  {
+    titre: "Produit",
+    liens: [
+      { libelle: "L’écart à trois", href: "/fonctionnement#ecart" },
+      { libelle: "Comment ça marche", href: "/fonctionnement#fonctionnement" },
+      { libelle: "Chacun son écran", href: "/fonctionnement#roles" },
+      { libelle: "Offres", href: "/offres" },
+    ],
+  },
+  {
+    titre: "Ecarto",
+    liens: [
+      { libelle: "À propos", href: "/a-propos" },
+      { libelle: "Contact", href: "/contact" },
+      { libelle: "Inscrire mon entreprise", href: "/?acces=inscription" },
+    ],
+  },
+  {
+    titre: "Accès",
+    liens: [
+      { libelle: "Connexion du bureau", href: "/?acces=connexion&mode=email" },
+      { libelle: "Connexion des pompistes", href: "/?acces=connexion" },
+    ],
+  },
+];
+
 export function PiedDePage() {
   return (
     <footer className="mt-auto bg-marque text-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
           <span className="w-fit rounded-xl bg-white px-2 py-1">
             <Logo />
           </span>
-          <p className="text-sm text-white/70">Le détecteur d’écarts des stations-service.</p>
+          <p className="max-w-xs text-sm text-white/70">Le détecteur d’écarts des stations-service : index, cuves et caisse, chaque soir.</p>
         </div>
-        <div className="flex flex-col gap-1 text-xs text-white/60 sm:items-end">
-          <p>
-            © {ANNEE} {siteConfig.nom}. Tous droits réservés.
-          </p>
+        {COLONNES_PIED.map((c) => (
+          <div key={c.titre}>
+            <p className="text-[11px] font-semibold tracking-wider text-ambre uppercase">{c.titre}</p>
+            <ul className="mt-3 flex flex-col gap-2 text-sm">
+              {c.liens.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="text-white/80 hover:text-white">
+                    {l.libelle}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>© {ANNEE} {siteConfig.nom}. Tous droits réservés.</p>
           <p>Fait pour les stations-service de {siteConfig.pays}.</p>
         </div>
       </div>

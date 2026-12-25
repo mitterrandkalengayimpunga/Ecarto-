@@ -36,7 +36,7 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 
 ## Pages publiques (migration 0013)
 - Cadre commun `src/components/site/cadre.tsx` : `EnTeteSite` (onglets Accueil, Fonctionnement, Offres, À propos, Contact ; menu `<details>` sur téléphone), `BarreLaterale` (sommaire de la page + raccourcis, collante), `CorpsPage`, `BandeauPage`, `PiedDePage`. Pages : `/`, `/fonctionnement`, `/offres`, `/a-propos`, `/contact` (publiques dans le proxy).
-- Accueil volontairement court : en-tête (onglets seuls, `actions={false}`), bannière plein écran avec les boutons, pied de page. Rien qui répète les onglets ; le contenu détaillé est sur les pages des onglets.
+- Accueil volontairement court : en-tête (onglets seuls, `actions={false}`), bannière plein écran avec les boutons, pied de page. Le contenu détaillé est sur les pages des onglets. Pied de page : présentation + colonnes Produit, Ecarto, Accès.
 - `/contact` : formulaire (champ piège + jeton signé « contact », 5 messages/h par IP) → table `messages_contact` (serveur seul) + alerte à l'équipe ; lus et marqués « traité » dans `/administration`. Coordonnées affichées si `NEXT_PUBLIC_CONTACT_TELEPHONE` / `NEXT_PUBLIC_CONTACT_EMAIL` sont définies.
 - Remarques de sécurité suivies dans `docs/remarques-securite.md`.
 
