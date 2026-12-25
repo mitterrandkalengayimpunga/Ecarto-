@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import { Logo } from "@/components/logo";
+import { BarreLaterale, CorpsPage, EnTeteSite, PiedDePage, type EntreeSommaire } from "@/components/site/cadre";
+import { Fuel, LayoutGrid, ListOrdered, Tags } from "lucide-react";
 import { PanneauAcces, type Acces } from "@/components/acces/panneau";
 import { jetonFormulaire } from "@/lib/anti-robot";
 
@@ -99,6 +100,13 @@ function DecorStation() {
   );
 }
 
+const SOMMAIRE: EntreeSommaire[] = [
+  { href: "#ecart", libelle: "L’écart à trois", Icone: Fuel },
+  { href: "#fonctionnement", libelle: "Fonctionnement", Icone: ListOrdered },
+  { href: "#roles", libelle: "Chacun son écran", Icone: LayoutGrid },
+  { href: "#offres", libelle: "Offres", Icone: Tags },
+];
+
 const CHIFFRES = [
   { valeur: "3", texte: "contrôles à chaque poste : index, cuve, caisse" },
   { valeur: "21 h", texte: "le rapport du soir arrive chez le directeur" },
@@ -120,7 +128,10 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
     <div className="flex flex-1 flex-col">
       {acces && <PanneauAcces acces={acces} mode={mode} entreprise={entreprise} jeton={jeton} />}
 
-      {/* ---- Bannière ------------------------------------------------ */}
+      {/* ---- En-tête ------------------------------------------------- */}
+      <EnTeteSite actif="accueil" />
+
+      {/* ---- Partie principale : la bannière ------------------------- */}
       <section className="relative isolate overflow-hidden bg-marque text-white">
         <div
           className="absolute inset-0 -z-10"
@@ -131,29 +142,7 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
           aria-hidden
         />
         <DecorStation />
-        <div className="relative mx-auto flex max-w-5xl flex-col gap-10 px-5 pt-5 pb-10 md:pb-14">
-          <header className="flex items-center justify-between gap-3">
-            <span className="rounded-xl bg-white px-2 py-1">
-              <Logo />
-            </span>
-            <nav className="flex items-center gap-2">
-              <Link
-                href="/?acces=inscription"
-                scroll={false}
-                className="hidden min-h-11 items-center rounded-lg px-4 text-sm font-medium text-white/90 hover:bg-white/10 sm:inline-flex"
-              >
-                Inscrire mon entreprise
-              </Link>
-              <Link
-                href="/?acces=connexion"
-                scroll={false}
-                className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 text-sm font-semibold text-marque"
-              >
-                Se connecter
-              </Link>
-            </nav>
-          </header>
-
+        <div className="relative mx-auto flex max-w-6xl flex-col gap-10 px-4 pt-10 pb-10 sm:px-6 md:pt-14 md:pb-14">
           <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr]">
             <div className="flex flex-col gap-5">
               <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-ambre uppercase ring-1 ring-white/15">
@@ -195,9 +184,9 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
         </div>
       </section>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-5 py-14">
-        {/* ---- L'écart à trois ---------------------------------------- */}
-        <section className="flex flex-col gap-6">
+      {/* ---- Corps de la page : barre latérale + contenu ------------- */}
+      <CorpsPage barre={<BarreLaterale sommaire={SOMMAIRE} />}>
+        <section id="ecart" className="flex scroll-mt-24 flex-col gap-6">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-marque">L’écart à trois</h2>
             <p className="mt-1 text-slate-600">
@@ -218,12 +207,11 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
           </div>
         </section>
 
-        {/* ---- Comment ça marche -------------------------------------- */}
-        <section className="flex flex-col gap-6">
+        <section id="fonctionnement" className="flex scroll-mt-24 flex-col gap-6">
           <h2 className="text-2xl font-bold tracking-tight text-marque">Comment ça marche</h2>
-          <ol className="grid gap-4 md:grid-cols-4">
+          <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {ETAPES.map((e, i) => (
-              <li key={e} className="flex gap-3 rounded-2xl bg-white p-5 ring-1 ring-slate-200 md:flex-col">
+              <li key={e} className="flex gap-3 rounded-2xl bg-white p-5 ring-1 ring-slate-200 xl:flex-col">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ambre font-bold text-marque">
                   {i + 1}
                 </span>
@@ -233,8 +221,7 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
           </ol>
         </section>
 
-        {/* ---- Chacun son écran --------------------------------------- */}
-        <section className="flex flex-col gap-6">
+        <section id="roles" className="flex scroll-mt-24 flex-col gap-6">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-marque">Chacun son écran</h2>
             <p className="mt-1 text-slate-600">
@@ -253,8 +240,7 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
           </div>
         </section>
 
-        {/* ---- Offres ------------------------------------------------- */}
-        <section className="flex flex-col gap-6">
+        <section id="offres" className="flex scroll-mt-24 flex-col gap-6">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-marque">Offres</h2>
             <p className="mt-1 text-sm text-slate-500">Prix indicatifs, en dollars, à confirmer avec nous.</p>
@@ -288,30 +274,32 @@ export default async function Accueil({ searchParams }: PageProps<"/">) {
             ))}
           </div>
         </section>
-      </main>
 
-      <section className="bg-marque">
-        <div className="mx-auto flex max-w-5xl flex-col items-start gap-4 px-5 py-10 text-white md:flex-row md:items-center md:justify-between">
+        <section className="flex flex-col items-start gap-4 rounded-2xl bg-white p-6 ring-1 ring-slate-200 md:flex-row md:items-center md:justify-between md:p-8">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Prêt à voir vos écarts chaque soir ?</h2>
-            <p className="text-white/75">Déposez votre demande : nous vérifions votre RCCM et activons votre compte.</p>
+            <h2 className="text-xl font-bold tracking-tight text-marque">Prêt à voir vos écarts chaque soir ?</h2>
+            <p className="mt-1 text-slate-600">Déposez votre demande : nous vérifions votre RCCM et activons votre compte.</p>
           </div>
-          <Link
-            href="/?acces=inscription"
-            scroll={false}
-            className="flex min-h-12 items-center rounded-xl bg-ambre px-6 font-semibold text-marque"
-          >
-            Inscrire mon entreprise
-          </Link>
-        </div>
-      </section>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Link
+              href="/contact"
+              className="flex min-h-12 items-center justify-center rounded-xl px-5 font-semibold whitespace-nowrap text-marque ring-1 ring-slate-300 hover:bg-slate-50"
+            >
+              Nous contacter
+            </Link>
+            <Link
+              href="/?acces=inscription"
+              scroll={false}
+              className="flex min-h-12 items-center justify-center rounded-xl bg-ambre px-6 font-semibold whitespace-nowrap text-marque"
+            >
+              Inscrire mon entreprise
+            </Link>
+          </div>
+        </section>
+      </CorpsPage>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-5 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <Logo />
-          <p>Fait pour les stations-service de {siteConfig.pays}.</p>
-        </div>
-      </footer>
+      {/* ---- Pied de page -------------------------------------------- */}
+      <PiedDePage />
     </div>
   );
 }

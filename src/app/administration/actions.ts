@@ -194,3 +194,16 @@ export async function refuserDemande(_etat: EtatTraitement, formData: FormData):
   revalidatePath("/administration");
   return { ok: "Demande refusée." };
 }
+
+// Message de contact traité (ou remis à traiter).
+export async function marquerMessage(formData: FormData): Promise<void> {
+  const session = await lireSessionActive();
+  if (!session || !(await estOperateur(session.userId)) || !cleSecreteConfiguree()) return;
+  const id = texte(formData, "id");
+  if (!/^[0-9a-f-]{36}$/.test(id)) return;
+  await createAdminClient()
+    .from("messages_contact")
+    .update({ traite: formData.get("traite") === "oui" })
+    .eq("id", id);
+  revalidatePath("/administration");
+}

@@ -34,6 +34,11 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - L'équipe Ecarto la traite dans `/administration` : accepter (compte débloqué + `accepter_demande`, tout ou rien ; anciennes demandes sans compte : mot de passe provisoire) ou refuser avec un motif (compte bloqué supprimé). Une seule demande en attente par RCCM ; un RCCM ne s'inscrit qu'une fois.
 - Panneau clair, une colonne, en-tête clair (photo de station prévue, à fournir) ; inscription en 3 étapes (entreprise, siège et activité, compte) ; boutons connexion/inscription en bas.
 
+## Pages publiques (migration 0013)
+- Cadre commun `src/components/site/cadre.tsx` : `EnTeteSite` (onglets Accueil, Fonctionnement, Offres, À propos, Contact ; menu `<details>` sur téléphone), `BarreLaterale` (sommaire de la page + raccourcis, collante), `CorpsPage`, `BandeauPage`, `PiedDePage`. Pages : `/`, `/a-propos`, `/contact` (publiques dans le proxy).
+- `/contact` : formulaire (champ piège + jeton signé « contact », 5 messages/h par IP) → table `messages_contact` (serveur seul) + alerte à l'équipe ; lus et marqués « traité » dans `/administration`. Coordonnées affichées si `NEXT_PUBLIC_CONTACT_TELEPHONE` / `NEXT_PUBLIC_CONTACT_EMAIL` sont définies.
+- Remarques de sécurité suivies dans `docs/remarques-securite.md`.
+
 ## Alertes et vérification des inscriptions
 - Nouvelle demande → `alerterNouvelleDemande` (`src/lib/notifications.ts`, après la réponse) : e-mail Resend aux admins et opérateurs (ou `EMAIL_ALERTES`), expéditeur de test Resend tant qu'aucun domaine n'est vérifié ; WhatsApp facultatif par CallMeBot (`WHATSAPP_ALERTE_TELEPHONE`, `WHATSAPP_ALERTE_CLE`).
 - `/administration` : boutons WhatsApp (message prérempli), Appeler, E-mail pour vérifier ; case « vérifiée » obligatoire (revérifiée par le serveur) avant d'accepter ; après acceptation, boutons pour prévenir l'entreprise.

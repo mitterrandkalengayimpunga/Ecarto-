@@ -41,24 +41,23 @@ async function destinataires(): Promise<string[]> {
   return [...new Set(emails.filter((e): e is string => Boolean(e)))];
 }
 
-export async function alerterNouvelleDemande(d: Demande, note?: string): Promise<void> {
+// Alerte générique à l'équipe Ecarto : e-mail (Resend) et WhatsApp (CallMeBot).
+async function alerterEquipe(a: {
+  sujet: string;
+  titre: string;
+  note?: string;
+  lignes: [string, string][];
+  consigne: string;
+  bouton: string;
+}): Promise<void> {
   const lien = `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://ecarto.vercel.app"}/administration`;
-  const lignes: [string, string][] = [
-    ["Entreprise", d.raison_sociale],
-    ["RCCM", d.rccm],
-    ["Siège", `${d.ville} (${d.province})`],
-    ["Téléphone", d.telephone],
-    ["E-mail (compte)", d.email],
-    ["Stations", String(d.nombre_stations)],
-    ["Directeur général", `${d.dg_nom_complet} · ${d.dg_telephone}`],
-  ];
   const texte = [
-    `Nouvelle demande d’inscription sur ${siteConfig.nom}.`,
-    ...(note ? ["", `⚠ ${note}`] : []),
+    `${a.titre} sur ${siteConfig.nom}.`,
+    ...(a.note ? ["", `⚠ ${a.note}`] : []),
     "",
-    ...lignes.map(([k, v]) => `${k} : ${v}`),
+    ...a.lignes.map(([k, v]) => `${k} : ${v}`),
     "",
-    "Vérifiez-la (appel, WhatsApp ou e-mail) puis acceptez-la ou refusez-la :",
+    a.consigne,
     lien,
   ].join("\n");
 
@@ -66,23 +65,23 @@ export async function alerterNouvelleDemande(d: Demande, note?: string): Promise
 
   if (process.env.RESEND_API_KEY) {
     taches.push(
-      destinataires().then((a) =>
-        a.length
+      destinataires().then((dest) =>
+        dest.length
           ? envoyerEmail({
-              a,
+              a: dest,
               de: process.env.EMAIL_EXPEDITEUR || EXPEDITEUR_TEST,
-              sujet: `${note ? "À vérifier" : "Nouvelle inscription"} : ${d.raison_sociale}`,
+              sujet: a.sujet,
               texte,
               html: `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#0f172a">
-<p><b>Nouvelle demande d’inscription</b> sur ${siteConfig.nom}.</p>${note ? `<p style="color:#b45309"><b>${echapper(note)}</b></p>` : ""}
-<table style="border-collapse:collapse">${lignes
+<p><b>${echapper(a.titre)}</b> sur ${siteConfig.nom}.</p>${a.note ? `<p style="color:#b45309"><b>${echapper(a.note)}</b></p>` : ""}
+<table style="border-collapse:collapse">${a.lignes
                 .map(
                   ([k, v]) =>
-                    `<tr><td style="padding:4px 12px 4px 0;color:#64748b">${echapper(k)}</td><td style="padding:4px 0">${echapper(v)}</td></tr>`,
+                    `<tr><td style="padding:4px 12px 4px 0;color:#64748b;vertical-align:top">${echapper(k)}</td><td style="padding:4px 0;white-space:pre-wrap">${echapper(v)}</td></tr>`,
                 )
                 .join("")}</table>
-<p>Vérifiez-la (appel, WhatsApp ou e-mail), puis acceptez-la ou refusez-la :</p>
-<p><a href="${echapper(lien)}" style="display:inline-block;background:#0b2545;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Voir la demande</a></p>
+<p>${echapper(a.consigne)}</p>
+<p><a href="${echapper(lien)}" style="display:inline-block;background:#0b2545;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">${echapper(a.bouton)}</a></p>
 </div>`,
             })
           : null,
@@ -95,11 +94,54 @@ export async function alerterNouvelleDemande(d: Demande, note?: string): Promise
   if (tel && cle) {
     const url = new URL("https://api.callmebot.com/whatsapp.php");
     url.searchParams.set("phone", tel.replace(/[^\d+]/g, ""));
-    url.searchParams.set("text", texte);
+    url.searchParams.set("text", texte.slice(0, 1500));
     url.searchParams.set("apikey", cle);
     taches.push(fetch(url, { signal: AbortSignal.timeout(15_000) }));
   }
 
   const resultats = await Promise.allSettled(taches);
-  for (const r of resultats) if (r.status === "rejected") console.error("Alerte nouvelle demande :", String(r.reason).slice(0, 300));
+  for (const r of resultats) if (r.status === "rejected") console.error("Alerte équipe :", String(r.reason).slice(0, 300));
+}
+
+export async function alerterNouvelleDemande(d: Demande, note?: string): Promise<void> {
+  await alerterEquipe({
+    sujet: `${note ? "À vérifier" : "Nouvelle inscription"} : ${d.raison_sociale}`,
+    titre: "Nouvelle demande d’inscription",
+    note,
+    lignes: [
+      ["Entreprise", d.raison_sociale],
+      ["RCCM", d.rccm],
+      ["Siège", `${d.ville} (${d.province})`],
+      ["Téléphone", d.telephone],
+      ["E-mail (compte)", d.email],
+      ["Stations", String(d.nombre_stations)],
+      ["Directeur général", `${d.dg_nom_complet} · ${d.dg_telephone}`],
+    ],
+    consigne: "Vérifiez-la (appel, WhatsApp ou e-mail), puis acceptez-la ou refusez-la :",
+    bouton: "Voir la demande",
+  });
+}
+
+export async function alerterMessageContact(m: {
+  nom: string;
+  entreprise: string | null;
+  telephone: string | null;
+  email: string | null;
+  sujet: string;
+  message: string;
+}): Promise<void> {
+  await alerterEquipe({
+    sujet: `Message de contact : ${m.nom}${m.entreprise ? ` (${m.entreprise})` : ""}`,
+    titre: "Nouveau message de contact",
+    lignes: [
+      ["Nom", m.nom],
+      ...(m.entreprise ? ([["Entreprise", m.entreprise]] as [string, string][]) : []),
+      ...(m.telephone ? ([["Téléphone", m.telephone]] as [string, string][]) : []),
+      ...(m.email ? ([["E-mail", m.email]] as [string, string][]) : []),
+      ["Sujet", m.sujet],
+      ["Message", m.message],
+    ],
+    consigne: "Répondez-lui, puis marquez le message comme traité :",
+    bouton: "Voir les messages",
+  });
 }

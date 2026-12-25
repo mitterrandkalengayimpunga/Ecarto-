@@ -930,6 +930,43 @@ export type Database = {
           },
         ]
       }
+      messages_contact: {
+        Row: {
+          email: string | null
+          entreprise: string | null
+          id: string
+          message: string
+          nom: string
+          recu_le: string
+          sujet: string
+          telephone: string | null
+          traite: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          email?: string | null
+          entreprise?: string | null
+          id?: string
+          message: string
+          nom: string
+          recu_le?: string
+          sujet: string
+          telephone?: string | null
+          traite?: boolean
+        }
+        Update: {
+          email?: string | null
+          entreprise?: string | null
+          id?: string
+          message?: string
+          nom?: string
+          recu_le?: string
+          sujet?: string
+          telephone?: string | null
+          traite?: boolean
+        }
+        Relationships: []
+      }
       operateurs: {
         Row: {
           actif: boolean
