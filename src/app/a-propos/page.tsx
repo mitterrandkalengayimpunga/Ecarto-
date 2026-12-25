@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
-  ArrowRight,
   Banknote,
   Briefcase,
   Calculator,
@@ -20,7 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { BarreLaterale, CorpsPage, EnTeteSite, PiedDePage, type EntreeSommaire } from "@/components/site/cadre";
+import { BarreLaterale, CorpsPage, EnTeteSite, PiedDePage, TitreSection, AppelFinal, type EntreeSommaire } from "@/components/site/cadre";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -137,16 +135,6 @@ function TroisSources() {
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function TitreSection({ surtitre, titre, texte }: { surtitre: string; titre: string; texte?: string }) {
-  return (
-    <div className="max-w-2xl">
-      <p className="text-xs font-semibold tracking-wider text-amber-700 uppercase">{surtitre}</p>
-      <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-marque md:text-3xl">{titre}</h2>
-      {texte && <p className="mt-2 text-slate-600">{texte}</p>}
     </div>
   );
 }
@@ -297,34 +285,7 @@ export default function APropos() {
             ))}
           </ul>
 
-          <div className="relative isolate overflow-hidden rounded-3xl bg-marque p-7 text-white md:p-10">
-            <div
-              className="absolute inset-0 -z-10"
-              style={{ background: "radial-gradient(60% 120% at 100% 0%, rgba(245,158,11,.30), transparent 60%)" }}
-              aria-hidden
-            />
-            <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-              <div>
-                <h3 className="text-xl font-bold tracking-tight md:text-2xl">Voyez vos écarts dès ce soir</h3>
-                <p className="mt-1 text-white/75">14 jours d’essai après la vérification de votre RCCM.</p>
-              </div>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <Link
-                  href="/?acces=inscription"
-                  scroll={false}
-                  className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-ambre px-6 font-semibold whitespace-nowrap text-marque"
-                >
-                  Inscrire mon entreprise <ArrowRight size={16} strokeWidth={2} aria-hidden />
-                </Link>
-                <Link
-                  href="/contact"
-                  className="flex min-h-12 items-center justify-center rounded-xl px-6 font-semibold whitespace-nowrap ring-1 ring-white/30 hover:bg-white/10"
-                >
-                  Nous contacter
-                </Link>
-              </div>
-            </div>
-          </div>
+          <AppelFinal />
         </section>
       </CorpsPage>
 

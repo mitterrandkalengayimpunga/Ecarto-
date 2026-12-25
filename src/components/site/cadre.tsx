@@ -138,23 +138,17 @@ export function BarreLaterale({
 }) {
   return (
     <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-      <nav aria-label="Sur cette page" className="flex flex-col gap-3">
-        <p className="hidden text-[11px] font-semibold tracking-wider text-slate-500 uppercase lg:block">
-          Sur cette page
-        </p>
-        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
+      <nav aria-label="Sommaire de la page">
+        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl lg:bg-white lg:p-2 lg:pb-2 lg:shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:ring-1 lg:ring-slate-200">
           {sommaire.map(({ href, libelle, Icone }) => (
             <li key={href} className="shrink-0">
               <a
                 href={href}
-                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-medium whitespace-nowrap text-slate-700 hover:border-slate-300 hover:text-slate-950 lg:rounded-lg lg:border-transparent lg:bg-transparent lg:px-2.5 lg:py-2 lg:text-sm lg:hover:bg-white"
+                className="group flex items-center gap-2.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-medium whitespace-nowrap text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-950 lg:rounded-xl lg:border-0 lg:bg-transparent lg:px-2 lg:py-2 lg:text-sm lg:hover:bg-slate-50"
               >
-                <Icone
-                  size={16}
-                  strokeWidth={1.75}
-                  className="text-slate-400"
-                  aria-hidden
-                />
+                <span className="grid place-items-center text-slate-400 transition-colors group-hover:text-marque lg:size-8 lg:rounded-lg lg:bg-slate-50 lg:ring-1 lg:ring-slate-200/70 lg:group-hover:bg-white">
+                  <Icone size={16} strokeWidth={1.75} aria-hidden />
+                </span>
                 {libelle}
               </a>
             </li>
@@ -261,7 +255,7 @@ export function PiedDePage() {
           <span className="w-fit rounded-xl bg-white px-2 py-1">
             <Logo />
           </span>
-          <p className="max-w-xs text-sm text-white/70">Le détecteur d’écarts des stations-service : index, cuves et caisse, chaque soir.</p>
+          <p className="max-w-xs text-sm text-white/70">Le détecteur d’écarts des stations-service : index, cuves et caisse, chaque soir.</p>
         </div>
         {COLONNES_PIED.map((c) => (
           <div key={c.titre}>
@@ -292,11 +286,15 @@ export function PiedDePage() {
 export function BandeauPage({
   surtitre,
   titre,
+  accent,
   texte,
+  illustration,
 }: {
   surtitre: string;
   titre: string;
+  accent?: string;
   texte: string;
+  illustration?: React.ReactNode;
 }) {
   return (
     <section className="relative isolate overflow-hidden bg-marque text-white">
@@ -304,19 +302,81 @@ export function BandeauPage({
         className="absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(50% 90% at 90% 0%, rgba(245,158,11,.25), transparent 60%)",
+            "radial-gradient(55% 80% at 90% 0%, rgba(245,158,11,.25), transparent 60%), radial-gradient(45% 70% at 0% 100%, rgba(37,125,224,.30), transparent 70%)",
         }}
         aria-hidden
       />
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-12 sm:px-6 md:py-16">
-        <p className="text-xs font-semibold tracking-wider text-ambre uppercase">
-          {surtitre}
-        </p>
-        <h1 className="text-3xl font-bold tracking-tight md:text-5xl">
-          {titre}
-        </h1>
-        <p className="max-w-2xl text-lg text-white/80">{texte}</p>
+      <div
+        className={`mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:py-16 ${illustration ? "md:grid-cols-[1.15fr_1fr]" : ""}`}
+      >
+        <div className="flex flex-col gap-4">
+          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-ambre uppercase ring-1 ring-white/15">
+            <span className="size-1.5 rounded-full bg-ambre" aria-hidden />
+            {surtitre}
+          </p>
+          <h1 className="text-3xl leading-[1.1] font-bold tracking-tight md:text-5xl">
+            {titre}
+            {accent && <span className="text-ambre"> {accent}</span>}
+          </h1>
+          <p className="max-w-xl text-lg text-white/80">{texte}</p>
+        </div>
+        {illustration}
       </div>
     </section>
+  );
+}
+
+// Titre de section : surtitre ambre, titre, texte facultatif.
+export function TitreSection({ surtitre, titre, texte }: { surtitre: string; titre: string; texte?: string }) {
+  return (
+    <div className="max-w-2xl">
+      <p className="text-xs font-semibold tracking-wider text-amber-700 uppercase">{surtitre}</p>
+      <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-marque md:text-3xl">{titre}</h2>
+      {texte && <p className="mt-2 text-slate-600">{texte}</p>}
+    </div>
+  );
+}
+
+// Appel final sur fond bleu (inscription + contact).
+export function AppelFinal({
+  titre = "Voyez vos écarts dès ce soir",
+  texte = "14 jours d’essai après la vérification de votre RCCM.",
+  contact = true,
+}: {
+  titre?: string;
+  texte?: string;
+  contact?: boolean;
+}) {
+  return (
+    <div className="relative isolate overflow-hidden rounded-3xl bg-marque p-7 text-white md:p-10">
+      <div
+        className="absolute inset-0 -z-10"
+        style={{ background: "radial-gradient(60% 120% at 100% 0%, rgba(245,158,11,.30), transparent 60%)" }}
+        aria-hidden
+      />
+      <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h3 className="text-xl font-bold tracking-tight md:text-2xl">{titre}</h3>
+          <p className="mt-1 text-white/75">{texte}</p>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Link
+            href="/?acces=inscription"
+            scroll={false}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-ambre px-6 font-semibold whitespace-nowrap text-marque"
+          >
+            Inscrire mon entreprise <ArrowRight size={16} strokeWidth={2} aria-hidden />
+          </Link>
+          {contact && (
+            <Link
+              href="/contact"
+              className="flex min-h-12 items-center justify-center rounded-xl px-6 font-semibold whitespace-nowrap ring-1 ring-white/30 hover:bg-white/10"
+            >
+              Nous contacter
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

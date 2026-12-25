@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CircleHelp, Mail, MessageCircle, Phone, Send } from "lucide-react";
-import { BandeauPage, BarreLaterale, CorpsPage, EnTeteSite, PiedDePage, type EntreeSommaire } from "@/components/site/cadre";
+import { CheckCircle2, CircleHelp, Mail, MessageCircle, Phone, Send, UserCheck } from "lucide-react";
+import { BandeauPage, BarreLaterale, CorpsPage, EnTeteSite, PiedDePage, TitreSection, type EntreeSommaire } from "@/components/site/cadre";
 import { jetonFormulaire } from "@/lib/anti-robot";
 import { CONTACT } from "@/lib/contact";
 import { FormulaireContact } from "./formulaire";
@@ -34,6 +34,36 @@ function lienWhatsApp(telephone: string): string | null {
   return chiffres.length >= 9 ? `https://wa.me/${chiffres}` : null;
 }
 
+// Illustration de la bannière : ce qui se passe après un message.
+function ApresMessage() {
+  const etapes = [
+    { Icone: Send, titre: "Vous écrivez", texte: "En moins de deux minutes" },
+    { Icone: UserCheck, titre: "Nous lisons", texte: "Il arrive chez l’équipe Ecarto" },
+    { Icone: Phone, titre: "Nous vous répondons", texte: "Téléphone, WhatsApp ou e-mail" },
+  ];
+  return (
+    <div className="mx-auto w-full max-w-sm rounded-2xl bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur-sm" aria-hidden>
+      <p className="text-xs font-semibold tracking-wider text-ambre uppercase">Après votre message</p>
+      <ol className="mt-4 flex flex-col gap-4">
+        {etapes.map(({ Icone, titre, texte }, i) => (
+          <li key={titre} className="flex items-center gap-3">
+            <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-white text-marque">
+              <Icone size={18} strokeWidth={1.75} />
+              {i === 2 && (
+                <CheckCircle2 size={16} strokeWidth={2.5} className="absolute -right-1.5 -bottom-1.5 rounded-full bg-marque text-emerald-400" />
+              )}
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-white">{titre}</p>
+              <p className="text-[13px] text-white/65">{texte}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export default function Contact() {
   const jeton = jetonFormulaire("contact");
   const wa = CONTACT.telephone ? lienWhatsApp(CONTACT.telephone) : null;
@@ -48,7 +78,9 @@ export default function Contact() {
       <EnTeteSite actif="contact" />
       <BandeauPage
         surtitre="Contact"
-        titre="Parlons de vos stations"
+        titre="Parlons de"
+        accent="vos stations."
+        illustration={<ApresMessage />}
         texte="Une démonstration, une question sur les tarifs ou besoin d’aide ? Laissez-nous un message : nous vous répondons par téléphone, WhatsApp ou e-mail."
       />
 
@@ -81,8 +113,12 @@ export default function Contact() {
           </BarreLaterale>
         }
       >
-        <section id="ecrire" className="flex scroll-mt-24 flex-col gap-4">
-          <h2 className="text-2xl font-bold tracking-tight text-marque">Nous écrire</h2>
+        <section id="ecrire" className="flex scroll-mt-24 flex-col gap-6">
+          <TitreSection
+            surtitre="Nous écrire"
+            titre="Laissez-nous un message"
+            texte="Démonstration, tarifs, assistance ou partenariat : dites-nous ce dont vous avez besoin."
+          />
           {canaux.length > 0 && (
             <div className="flex flex-wrap gap-2 lg:hidden">
               {canaux.map(({ href, Icone, titre, externe }) => (
@@ -97,19 +133,30 @@ export default function Contact() {
               ))}
             </div>
           )}
-          <div className="rounded-2xl bg-white p-5 ring-1 ring-slate-200 sm:p-7">
-            <FormulaireContact jeton={jeton} />
+          <div className="overflow-hidden rounded-3xl bg-white shadow-xl shadow-marque/5 ring-1 ring-slate-200">
+            <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50/60 px-5 py-4 sm:px-7">
+              <span className="grid size-10 place-items-center rounded-xl bg-marque text-ambre" aria-hidden>
+                <Send size={18} strokeWidth={1.75} />
+              </span>
+              <div>
+                <p className="font-semibold text-slate-950">Formulaire de contact</p>
+                <p className="text-[13px] text-slate-500">Réponse par téléphone, WhatsApp ou e-mail.</p>
+              </div>
+            </div>
+            <div className="p-5 sm:p-7">
+              <FormulaireContact jeton={jeton} />
+            </div>
           </div>
         </section>
 
-        <section id="questions" className="flex scroll-mt-24 flex-col gap-4">
-          <h2 className="text-2xl font-bold tracking-tight text-marque">Questions fréquentes</h2>
+        <section id="questions" className="flex scroll-mt-24 flex-col gap-6">
+          <TitreSection surtitre="Questions fréquentes" titre="Avant de nous écrire" />
           <div className="divide-y divide-slate-200 rounded-2xl bg-white ring-1 ring-slate-200">
             {QUESTIONS.map(({ q, r }) => (
               <details key={q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-950">
                   {q}
-                  <span className="text-xl leading-none text-slate-400 transition-transform group-open:rotate-45" aria-hidden>
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500 transition-transform group-open:rotate-45" aria-hidden>
                     +
                   </span>
                 </summary>
