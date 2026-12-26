@@ -21,12 +21,12 @@ Suivi des remarques de la revue de sécurité (23 au 25/12/2026). Aucune clé ni
 ## À faire par le propriétaire
 
 1. **Supabase → Authentication → Sign In / Providers → Email** : activer « Prevent use of leaked passwords » (souvent réservé à l'offre Pro). Seul avertissement restant du conseiller de sécurité Supabase.
-2. **Resend** : créer une clé API (« Sending access ») et l'ajouter dans Vercel sous `RESEND_API_KEY` pour recevoir les alertes d'inscription et les messages du formulaire de contact. Facultatif : `EMAIL_ALERTES`, `WHATSAPP_ALERTE_TELEPHONE`, `WHATSAPP_ALERTE_CLE`.
-3. **Domaine** : vérifier un nom de domaine dans Resend pour pouvoir écrire aux clients (rapport du soir, confirmation d'e-mail).
+2. ✅ (26/12/2026) **Resend** : créer une clé API (« Sending access ») et l'ajouter dans Vercel sous `RESEND_API_KEY` pour recevoir les alertes d'inscription et les messages du formulaire de contact. Facultatif : `EMAIL_ALERTES`, `WHATSAPP_ALERTE_TELEPHONE`, `WHATSAPP_ALERTE_CLE`.
+3. ✅ (26/12/2026) **Domaine** : `ecartotec.com` vérifié dans Resend (expéditeur `alertes@ecartotec.com`), `CRON_SECRET` ajouté pour le rapport du soir.
 
 ## Reste ouvert (choix assumés)
 
-- **Vérification de l'e-mail par lien** à l'inscription : attend un domaine vérifié dans Resend. En attendant, vérification manuelle avant d'accepter.
+- **Vérification de l'e-mail par lien** à l'inscription : le domaine Resend est vérifié, reste à la coder. En attendant, vérification manuelle avant d'accepter.
 - **Cookies de session lisibles par le navigateur** : fonctionnement normal de Supabase, nécessaire au temps réel ; risque réduit par la CSP.
 - **Blocage d'une entreprise expirée ou suspendue** : décision commerciale à prendre.
 - **Captcha** : à ajouter seulement si des abus apparaissent malgré le jeton et les limites.
