@@ -7,7 +7,7 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - Next.js 16 diffère des versions connues : lire `node_modules/next/dist/docs/` avant d'utiliser une API. Le middleware s'appelle `src/proxy.ts`.
 - `cacheComponents` est volontairement désactivé : données confidentielles et propres à chaque utilisateur, rien n'est mis en cache côté serveur.
 - Supabase (Postgres, Auth, Storage) via `@supabase/ssr`. Clients : `src/lib/supabase/client.ts` (navigateur), `server.ts` (serveur).
-- Hébergement Vercel. Téléphone d'abord : Android d'entrée de gamme, réseau faible.
+- Hébergement Vercel, domaine `ecartotec.com` (www redirigé ; `ecarto.vercel.app` reste actif). Téléphone d’abord : Android d'entrée de gamme, réseau faible.
 
 ## Règles absolues
 1. **Aucune clé** dans le code, les commits ou la conversation. Les variables sont dans `.env.local` (local) et dans Vercel (production). Modèle : `.env.example`.

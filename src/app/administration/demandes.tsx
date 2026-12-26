@@ -11,7 +11,7 @@ import { Mail, MessageCircle, Phone } from "lucide-react";
 import { lienWhatsApp } from "@/lib/admin/abonnement";
 
 const champ = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-base";
-const SITE = "https://ecarto.vercel.app";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ecartotec.com";
 const bouton =
   "inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-800 hover:bg-slate-50";
 

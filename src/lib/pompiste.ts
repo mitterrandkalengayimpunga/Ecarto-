@@ -7,6 +7,7 @@ import { createHmac, randomInt } from "node:crypto";
 // l'entreprise et du matricule, qui ne reçoit jamais de courrier (aucun
 // envoi n'est fait vers elle : compte confirmé à la création).
 
+// Ne jamais changer, même avec le domaine ecartotec.com : les comptes existants en dépendent.
 const DOMAINE_TECHNIQUE = "pompistes.ecarto.vercel.app";
 
 export const FORMAT_CODE_ENTREPRISE = /^[0-9A-F]{6}$/;

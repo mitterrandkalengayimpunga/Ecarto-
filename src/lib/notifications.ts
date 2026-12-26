@@ -50,7 +50,7 @@ async function alerterEquipe(a: {
   consigne: string;
   bouton: string;
 }): Promise<void> {
-  const lien = `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://ecarto.vercel.app"}/administration`;
+  const lien = `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://ecartotec.com"}/administration`;
   const texte = [
     `${a.titre} sur ${siteConfig.nom}.`,
     ...(a.note ? ["", `⚠ ${a.note}`] : []),
