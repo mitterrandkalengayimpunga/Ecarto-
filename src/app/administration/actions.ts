@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { estOperateur, lireSessionActive } from "@/lib/membre";
 import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
 import { motDePasseProvisoire } from "@/lib/mot-de-passe";
+import { envoyerLienVerification, verificationPossible } from "@/lib/verification-email";
 
 export type EtatInscription = {
   erreur?: string;
@@ -206,4 +207,23 @@ export async function marquerMessage(formData: FormData): Promise<void> {
     .update({ traite: formData.get("traite") === "oui" })
     .eq("id", id);
   revalidatePath("/administration");
+}
+
+// Renvoie le lien de vérification à l'e-mail de l'entreprise (demande en attente).
+export async function renvoyerVerification(_etat: EtatTraitement, formData: FormData): Promise<EtatTraitement> {
+  const session = await lireSessionActive();
+  if (!session || !(await estOperateur(session.userId))) return { erreur: "Accès réservé à l’équipe Ecarto." };
+  if (!cleSecreteConfiguree()) return { erreur: "Clé secrète absente." };
+  if (!verificationPossible()) return { erreur: "Envoi impossible : Resend ou POMPISTE_SECRET n’est pas configuré." };
+  const id = texte(formData, "id");
+  if (!/^[0-9a-f-]{36}$/.test(id)) return { erreur: "Demande introuvable." };
+  const { data: d } = await createAdminClient()
+    .from("demandes_inscription")
+    .select("id, email, raison_sociale, statut, email_verifie_le")
+    .eq("id", id)
+    .maybeSingle();
+  if (!d || d.statut !== "en_attente") return { erreur: "Demande introuvable ou déjà traitée." };
+  if (d.email_verifie_le) return { ok: "Cet e-mail est déjà confirmé." };
+  const envoye = await envoyerLienVerification(d);
+  return envoye ? { ok: `Lien envoyé à ${d.email}.` } : { erreur: "L’envoi a échoué. Réessayez plus tard." };
 }

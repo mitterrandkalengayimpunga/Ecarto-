@@ -126,7 +126,14 @@ async function ListeDemandes() {
   return (
     <ul className="flex flex-col gap-3">
       {data.map((d) => (
-        <CarteDemande key={d.id} d={{ ...d, recue: date.format(new Date(d.cree_le)) }} />
+        <CarteDemande
+          key={d.id}
+          d={{
+            ...d,
+            recue: date.format(new Date(d.cree_le)),
+            email_verifie: d.email_verifie_le ? date.format(new Date(d.email_verifie_le)) : undefined,
+          }}
+        />
       ))}
     </ul>
   );

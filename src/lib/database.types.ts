@@ -335,6 +335,7 @@ export type Database = {
           dg_telephone: string
           dg_user_id: string | null
           email: string
+          email_verifie_le: string | null
           entreprise_id: string | null
           forme_juridique: string
           id: string
@@ -363,6 +364,7 @@ export type Database = {
           dg_telephone: string
           dg_user_id?: string | null
           email: string
+          email_verifie_le?: string | null
           entreprise_id?: string | null
           forme_juridique: string
           id?: string
@@ -390,6 +392,7 @@ export type Database = {
           dg_telephone?: string
           dg_user_id?: string | null
           email?: string
+          email_verifie_le?: string | null
           entreprise_id?: string | null
           forme_juridique?: string
           id?: string

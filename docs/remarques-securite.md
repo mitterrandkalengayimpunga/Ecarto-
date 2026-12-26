@@ -26,7 +26,7 @@ Suivi des remarques de la revue de sécurité (23 au 25/12/2026). Aucune clé ni
 
 ## Reste ouvert (choix assumés)
 
-- **Vérification de l'e-mail par lien** à l'inscription : le domaine Resend est vérifié, reste à la coder. En attendant, vérification manuelle avant d'accepter.
+- ✅ (26/12/2026) **Vérification de l'e-mail par lien** à l'inscription (migration 0014, `/verifier-email`). Elle complète, sans la remplacer, la vérification par appel avant d'accepter.
 - **Cookies de session lisibles par le navigateur** : fonctionnement normal de Supabase, nécessaire au temps réel ; risque réduit par la CSP.
 - **Blocage d'une entreprise expirée ou suspendue** : décision commerciale à prendre.
 - **Captcha** : à ajouter seulement si des abus apparaissent malgré le jeton et les limites.

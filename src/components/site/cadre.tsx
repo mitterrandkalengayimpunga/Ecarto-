@@ -30,7 +30,7 @@ export function EnTeteSite({
   actif,
   actions = true,
 }: {
-  actif: Onglet;
+  actif?: Onglet;
   actions?: boolean;
 }) {
   return (

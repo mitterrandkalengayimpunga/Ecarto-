@@ -4,6 +4,7 @@ import { cleSecreteConfiguree, createAdminClient } from "@/lib/supabase/admin";
 import { essaiIpAutorise } from "@/lib/limites";
 import { jetonValide } from "@/lib/anti-robot";
 import { alerterNouvelleDemande } from "@/lib/notifications";
+import { envoyerLienVerification } from "@/lib/verification-email";
 import { after } from "next/server";
 import {
   estEmailProfessionnel,
@@ -152,16 +153,22 @@ async function traiterDemande(_etat: EtatDemande, formData: FormData): Promise<E
     return { erreur: "La demande n’a pas pu être enregistrée. Réessayez dans un instant.", valeurs };
   }
 
-  const { error } = await admin.from("demandes_inscription").insert({ ...d, dg_user_id: cree.user.id });
-  if (error) {
+  const { data: demande, error } = await admin
+    .from("demandes_inscription")
+    .insert({ ...d, dg_user_id: cree.user.id })
+    .select("id")
+    .single();
+  if (error || !demande) {
     // Pas de compte sans demande.
     await admin.auth.admin.deleteUser(cree.user.id);
-    if (error.code === "23505") {
+    if (error?.code === "23505") {
       return faute("rccm", "Une demande pour ce RCCM est déjà en cours de traitement.");
     }
     return { erreur: "La demande n’a pas pu être enregistrée. Vérifiez les champs et réessayez.", valeurs };
   }
-  // Alerte à l'équipe Ecarto (e-mail, WhatsApp), envoyée après la réponse.
+  // Après la réponse : alerte à l'équipe Ecarto (e-mail, WhatsApp) et lien
+  // de vérification envoyé à l'e-mail de l'entreprise.
   after(() => alerterNouvelleDemande(d));
+  after(() => envoyerLienVerification({ id: demande.id, email: d.email, raison_sociale: d.raison_sociale }));
   return { envoyee: { entreprise: d.raison_sociale, email: d.email } };
 }

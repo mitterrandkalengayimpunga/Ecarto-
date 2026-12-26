@@ -35,13 +35,14 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - Panneau clair, une colonne, en-tête clair (photo de station prévue, à fournir) ; inscription en 3 étapes (entreprise, siège et activité, compte) ; boutons connexion/inscription en bas.
 
 ## Pages publiques (migration 0013)
-- Cadre commun `src/components/site/cadre.tsx` : `EnTeteSite` (onglets Accueil, Fonctionnement, Offres, À propos, Contact ; menu `<details>` sur téléphone), `BarreLaterale` (sommaire en carte, sans titre « Sur cette page », + raccourcis, collante), `CorpsPage`, `BandeauPage` (titre + `accent` ambre + `illustration` facultative à droite), `TitreSection` (surtitre ambre + titre), `AppelFinal` (bloc bleu inscription/contact), `PiedDePage`. Illustrations des bannières : chiffres marqués « exemple », rien d'inventé sur l'entreprise. Pages : `/`, `/fonctionnement`, `/offres`, `/a-propos`, `/contact` (publiques dans le proxy).
+- Cadre commun `src/components/site/cadre.tsx` : `EnTeteSite` (onglets Accueil, Fonctionnement, Offres, À propos, Contact ; menu `<details>` sur téléphone), `BarreLaterale` (sommaire en carte, sans titre « Sur cette page », + raccourcis, collante), `CorpsPage`, `BandeauPage` (titre + `accent` ambre + `illustration` facultative à droite), `TitreSection` (surtitre ambre + titre), `AppelFinal` (bloc bleu inscription/contact), `PiedDePage`. Illustrations des bannières : chiffres marqués « exemple », rien d'inventé sur l'entreprise. Pages : `/`, `/fonctionnement`, `/offres`, `/a-propos`, `/contact`, `/verifier-email` (publiques dans le proxy).
 - Accueil volontairement court : en-tête (onglets seuls, `actions={false}`), bannière plein écran avec les boutons, pied de page. Le contenu détaillé est sur les pages des onglets. Pied de page : présentation + colonnes Produit, Ecarto, Accès.
 - `/contact` : formulaire (champ piège + jeton signé « contact », 5 messages/h par IP) → table `messages_contact` (serveur seul) + alerte à l'équipe ; lus et marqués « traité » dans `/administration`. Coordonnées affichées si `NEXT_PUBLIC_CONTACT_TELEPHONE` / `NEXT_PUBLIC_CONTACT_EMAIL` sont définies.
 - Remarques de sécurité suivies dans `docs/remarques-securite.md`.
 
 ## Alertes et vérification des inscriptions
 - Nouvelle demande → `alerterNouvelleDemande` (`src/lib/notifications.ts`, après la réponse) : e-mail Resend aux admins et opérateurs (ou `EMAIL_ALERTES`), expéditeur `EMAIL_EXPEDITEUR` (`alertes@ecartotec.com`, domaine vérifié dans Resend, région eu-west-1, DNS dans Vercel), sinon l'expéditeur de test Resend ; WhatsApp facultatif par CallMeBot (`WHATSAPP_ALERTE_TELEPHONE`, `WHATSAPP_ALERTE_CLE`).
+- Vérification de l'e-mail (migration 0014) : après la demande, lien signé envoyé à l'e-mail de l'entreprise (`src/lib/verification-email.ts`, HMAC `POMPISTE_SECRET` sur id + e-mail + horodatage, 7 jours, rien de stocké). `/verifier-email` (publique) affiche un BOUTON de confirmation (les antivirus de messagerie ouvrent les liens tout seuls) → `email_verifie_le`, limite 20/15 min par IP. `/administration` montre « E-mail confirmé » ou « Renvoyer le lien ». Le lien ne remplace pas l'appel avant d'accepter.
 - `/administration` : boutons WhatsApp (message prérempli), Appeler, E-mail pour vérifier ; case « vérifiée » obligatoire (revérifiée par le serveur) avant d'accepter ; après acceptation, boutons pour prévenir l'entreprise.
 - Le propriétaire est aussi opérateur (table `operateurs`), sinon `/administration` lui est refusée.
 
@@ -67,7 +68,7 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - En-têtes (`next.config.ts`) : CSP, frame-ancestors 'none', X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, HSTS. Une nouvelle source externe (image, API) doit être ajoutée à la CSP.
 - Changer son mot de passe (`/mot-de-passe`, clé dans l'en-tête) : l'ancien mot de passe (ou code) est exigé hors mot de passe provisoire, vérifié par un client jetable ; limite 10/15 min par IP ; les autres appareils sont déconnectés.
 - Inscription : champ piège `site_web` + jeton signé (`src/lib/anti-robot.ts`, 5 s à 24 h) au lieu d'un captcha. Adresse déjà liée à un compte : même réponse qu'une réussite (aucune énumération), l'équipe Ecarto est alertée.
-- Reste à faire : vérification de l'e-mail à l'inscription (domaine Resend vérifié le 26/12/2026, reste à coder ; en attendant, vérification manuelle par appel ou WhatsApp avant d'accepter), réglages Supabase Auth dans le tableau de bord (mots de passe fuités, réauthentification).
+- Reste à faire : réglages Supabase Auth dans le tableau de bord (mots de passe fuités, réauthentification).
 
 ## Interfaces par rôle (jour + 7 derniers jours)
 - Vendeur → `/mon-service`, chef de site → `/ma-station`, direction et agent comptable → `/tableau-de-bord` (+ `/equipe` et `/stations` pour la direction, liens via `liensNavigation`). `exigerRole()` (src/lib/membre.ts) renvoie chacun vers la sienne.

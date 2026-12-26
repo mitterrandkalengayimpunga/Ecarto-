@@ -64,6 +64,11 @@ export function FormulaireDemande({ lienConnexion, jeton: jetonAntiRobot }: { li
           RCCM et vous contacte pour activer l’abonnement. Dès la validation, connectez-vous avec l’e-mail
           de l’entreprise{etat.envoyee.email ? ` (${etat.envoyee.email})` : ""} et le mot de passe choisi.
         </p>
+        <p className="rounded-xl bg-white p-3 text-sm text-slate-700 ring-1 ring-emerald-200">
+          <span className="font-semibold text-slate-900">Vérifiez votre boîte e-mail.</span> Nous venons d’envoyer un
+          lien à l’adresse de l’entreprise : cliquez dessus pour la confirmer. Pensez à regarder dans les courriers
+          indésirables.
+        </p>
         <Link
           href={lienConnexion}
           scroll={false}
