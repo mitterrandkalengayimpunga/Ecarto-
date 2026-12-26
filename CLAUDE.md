@@ -41,7 +41,7 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - Remarques de sécurité suivies dans `docs/remarques-securite.md`.
 
 ## Alertes et vérification des inscriptions
-- Nouvelle demande → `alerterNouvelleDemande` (`src/lib/notifications.ts`, après la réponse) : e-mail Resend aux admins et opérateurs (ou `EMAIL_ALERTES`), expéditeur de test Resend tant qu'aucun domaine n'est vérifié ; WhatsApp facultatif par CallMeBot (`WHATSAPP_ALERTE_TELEPHONE`, `WHATSAPP_ALERTE_CLE`).
+- Nouvelle demande → `alerterNouvelleDemande` (`src/lib/notifications.ts`, après la réponse) : e-mail Resend aux admins et opérateurs (ou `EMAIL_ALERTES`), expéditeur `EMAIL_EXPEDITEUR` (`alertes@ecartotec.com`, domaine vérifié dans Resend, région eu-west-1, DNS dans Vercel), sinon l'expéditeur de test Resend ; WhatsApp facultatif par CallMeBot (`WHATSAPP_ALERTE_TELEPHONE`, `WHATSAPP_ALERTE_CLE`).
 - `/administration` : boutons WhatsApp (message prérempli), Appeler, E-mail pour vérifier ; case « vérifiée » obligatoire (revérifiée par le serveur) avant d'accepter ; après acceptation, boutons pour prévenir l'entreprise.
 - Le propriétaire est aussi opérateur (table `operateurs`), sinon `/administration` lui est refusée.
 
@@ -67,7 +67,7 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - En-têtes (`next.config.ts`) : CSP, frame-ancestors 'none', X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, HSTS. Une nouvelle source externe (image, API) doit être ajoutée à la CSP.
 - Changer son mot de passe (`/mot-de-passe`, clé dans l'en-tête) : l'ancien mot de passe (ou code) est exigé hors mot de passe provisoire, vérifié par un client jetable ; limite 10/15 min par IP ; les autres appareils sont déconnectés.
 - Inscription : champ piège `site_web` + jeton signé (`src/lib/anti-robot.ts`, 5 s à 24 h) au lieu d'un captcha. Adresse déjà liée à un compte : même réponse qu'une réussite (aucune énumération), l'équipe Ecarto est alertée.
-- Reste à faire : vérification de l'e-mail à l'inscription (quand le domaine Resend sera vérifié ; en attendant, vérification manuelle par appel ou WhatsApp avant d'accepter), réglages Supabase Auth dans le tableau de bord (mots de passe fuités, réauthentification).
+- Reste à faire : vérification de l'e-mail à l'inscription (domaine Resend vérifié le 26/12/2026, reste à coder ; en attendant, vérification manuelle par appel ou WhatsApp avant d'accepter), réglages Supabase Auth dans le tableau de bord (mots de passe fuités, réauthentification).
 
 ## Interfaces par rôle (jour + 7 derniers jours)
 - Vendeur → `/mon-service`, chef de site → `/ma-station`, direction et agent comptable → `/tableau-de-bord` (+ `/equipe` et `/stations` pour la direction, liens via `liensNavigation`). `exigerRole()` (src/lib/membre.ts) renvoie chacun vers la sienne.
