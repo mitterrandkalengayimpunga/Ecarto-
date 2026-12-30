@@ -19,7 +19,7 @@ export type EtatConnexion = { erreur?: string };
 
 // N'accepte qu'un chemin interne connu, pour éviter une redirection vers un
 // autre site (« //site », « /\site », tabulations… sont tous refusés).
-const DEBUTS_PERMIS = ["/tableau-de-bord", "/equipe", "/stations", "/ma-station", "/mon-service", "/admin", "/administration", "/mot-de-passe"];
+const DEBUTS_PERMIS = ["/tableau-de-bord", "/equipe", "/stations", "/ma-station", "/mon-service", "/saisie", "/admin", "/administration", "/mot-de-passe"];
 function cheminSur(suite: FormDataEntryValue | null): string {
   const v = typeof suite === "string" ? suite : "";
   if (!/^\/[A-Za-z0-9\-/?=&%._]*$/.test(v) || v.startsWith("//")) return "/tableau-de-bord";

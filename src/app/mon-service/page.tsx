@@ -5,6 +5,7 @@ import { donneesVendeur, type ServiceDuJour } from "@/lib/tableau";
 import { Colonnes } from "@/components/graphiques";
 import { Carte, EnTete, GrilleTuiles, Section, Tuile, ecartTexte, francs, litres } from "@/components/tableau";
 import { nombreDe } from "@/lib/formats";
+import { LienSaisie } from "@/components/terrain/lien-saisie";
 
 export const metadata: Metadata = { title: "Mon service" };
 
@@ -75,6 +76,7 @@ export default async function MonService() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 py-5 sm:px-6 sm:py-6">
       <EnTete titre="Mon service" sousTitre={`${membre.nom_complet} · Matricule ${membre.matricule}`} />
+      <LienSaisie texte="Index, photos et caisse. Marche sans réseau." />
 
       <Section titre="Aujourd’hui">
         {/* Carte principale : ce que le pompiste doit remettre. */}

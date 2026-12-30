@@ -3,7 +3,8 @@ import { exigerRole, LIBELLES_ROLES, liensNavigation } from "@/lib/membre";
 import { createClient } from "@/lib/supabase/server";
 import { ROLES_DIRECTION } from "@/lib/types";
 import { EnTete } from "@/components/tableau";
-import { FormulaireStation, ListeStations } from "./stations";
+import { FormulairePrix, FormulaireStation, ListeStations } from "./stations";
+import { dateKinshasa } from "@/lib/terrain/dates";
 import { carte } from "@/components/styles";
 import { nombreDe } from "@/lib/formats";
 
@@ -14,7 +15,13 @@ export default async function Stations() {
   const { membre } = await exigerRole(ROLES_DIRECTION, "/stations");
   const supabase = await createClient();
   // La RLS ne rend que les stations de l'entreprise du membre.
-  const { data: stations, error } = await supabase.from("stations").select("*").order("nom");
+  const aujourdhui = dateKinshasa();
+  const [{ data: stations, error }, { data: tousPrix }] = await Promise.all([
+    supabase.from("stations").select("*").order("nom"),
+    supabase.from("prix_produits").select("*").lte("depuis", aujourdhui).order("depuis", { ascending: false }),
+  ]);
+  // Le prix en vigueur : le plus récent de chaque produit.
+  const prix = (tousPrix ?? []).filter((p, i, t) => t.findIndex((x) => x.produit === p.produit) === i);
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-5 sm:px-6 sm:py-6">
@@ -33,9 +40,14 @@ export default async function Stations() {
             )}
           </div>
         </section>
-        <aside className={`${carte} p-4 sm:p-5 lg:sticky lg:top-6`}>
-          <FormulaireStation />
-        </aside>
+        <div className="flex flex-col gap-6">
+          <aside className={`${carte} p-4 sm:p-5`}>
+            <FormulaireStation />
+          </aside>
+          <aside className={`${carte} p-4 sm:p-5`}>
+            <FormulairePrix prix={prix} aujourdhui={aujourdhui} />
+          </aside>
+        </div>
       </div>
     </main>
   );

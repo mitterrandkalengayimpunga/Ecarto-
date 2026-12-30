@@ -24,6 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icones/icone-masquable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
+      { name: "Saisie du terrain", short_name: "Saisie", url: "/saisie" },
       { name: "Se connecter", short_name: "Connexion", url: "/?acces=connexion" },
       { name: "Inscrire mon entreprise", short_name: "Inscription", url: "/?acces=inscription" },
     ],

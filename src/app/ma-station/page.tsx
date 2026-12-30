@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { EnTete } from "@/components/tableau";
 import { TableauStation } from "@/components/tableau-station";
 import { EnDirect } from "@/components/en-direct";
+import { LienSaisie } from "@/components/terrain/lien-saisie";
 
 export const metadata: Metadata = { title: "Ma station" };
 
@@ -24,6 +25,7 @@ export default async function MaStation() {
         sousTitre={`${membre.nom_complet} · Chef de site`}
         action={<EnDirect />}
       />
+      <LienSaisie texte="Ouvrir le poste, affecter, jauges, livraisons, clôture. Marche sans réseau." />
       <TableauStation d={d} />
     </main>
   );
