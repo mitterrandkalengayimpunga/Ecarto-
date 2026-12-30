@@ -40,6 +40,12 @@ Ecarto détecte les écarts dans les stations-service : index des pompes, jauge 
 - `/contact` : formulaire (champ piège + jeton signé « contact », 5 messages/h par IP) → table `messages_contact` (serveur seul) + alerte à l'équipe ; lus et marqués « traité » dans `/administration`. Coordonnées affichées si `NEXT_PUBLIC_CONTACT_TELEPHONE` / `NEXT_PUBLIC_CONTACT_EMAIL` sont définies.
 - Remarques de sécurité suivies dans `docs/remarques-securite.md`.
 
+## Application installable (PWA)
+- `src/app/manifest.ts` (nom, couleurs, icônes `public/icones/`, raccourcis Connexion/Inscription), `src/app/apple-icon.png` (iPhone), `appleWebApp` dans `layout.tsx`.
+- `public/sw.js` : ne garde AUCUNE page ni donnée (confidentielles) ; ne touche qu'aux ouvertures de page, et affiche `public/hors-ligne.html` sans réseau. Exclu du proxy, servi sans cache (`next.config.ts`). Changer `VERSION` pour forcer une mise à jour.
+- `src/components/application/installation.tsx` : enregistre le service worker (production), `BandeauInstallation` (layout, toutes les pages ; Android/ordinateur : bouton « Installer » via beforeinstallprompt ; iPhone : geste Partager → Sur l’écran d’accueil ; « Plus tard » = 14 jours) et `LienInstallation` (pied de page).
+- La saisie hors ligne des pompistes n'existe pas encore (les textes « même sans réseau » l'annoncent) : à construire.
+
 ## Alertes et vérification des inscriptions
 - Nouvelle demande → `alerterNouvelleDemande` (`src/lib/notifications.ts`, après la réponse) : e-mail Resend aux admins et opérateurs (ou `EMAIL_ALERTES`), expéditeur `EMAIL_EXPEDITEUR` (`alertes@ecartotec.com`, domaine vérifié dans Resend, région eu-west-1, DNS dans Vercel), sinon l'expéditeur de test Resend ; WhatsApp facultatif par CallMeBot (`WHATSAPP_ALERTE_TELEPHONE`, `WHATSAPP_ALERTE_CLE`).
 - Vérification de l'e-mail (migration 0014) : après la demande, lien signé envoyé à l'e-mail de l'entreprise (`src/lib/verification-email.ts`, HMAC `POMPISTE_SECRET` sur id + e-mail + horodatage, 7 jours, rien de stocké). `/verifier-email` (publique) affiche un BOUTON de confirmation (les antivirus de messagerie ouvrent les liens tout seuls) → `email_verifie_le`, limite 20/15 min par IP. `/administration` montre « E-mail confirmé » ou « Renvoyer le lien ». Le lien ne remplace pas l'appel avant d'accepter.

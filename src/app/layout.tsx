@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
+import { BandeauInstallation } from "@/components/application/installation";
 
 // Geist : police moderne et très lisible, hébergée avec le site (aucun appel
 // à Google côté visiteur), variable (un seul fichier pour toutes les graisses),
@@ -12,6 +13,10 @@ const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono"
 export const metadata: Metadata = {
   title: { default: siteConfig.nom, template: `%s · ${siteConfig.nom}` },
   description: siteConfig.description,
+  applicationName: siteConfig.nom,
+  // iPhone : nom et barre d'état une fois ajouté à l'écran d'accueil.
+  appleWebApp: { capable: true, title: siteConfig.nom, statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -23,7 +28,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${geist.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <BandeauInstallation />
+      </body>
     </html>
   );
 }

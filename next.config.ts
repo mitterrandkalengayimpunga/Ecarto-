@@ -29,6 +29,8 @@ const csp = [
   "form-action 'self'",
   "base-uri 'self'",
   "object-src 'none'",
+  "manifest-src 'self'",
+  "worker-src 'self'",
   "upgrade-insecure-requests",
 ].join("; ");
 
@@ -46,6 +48,16 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+        ],
+      },
+      // Service worker de l'application installable : toujours la dernière
+      // version, jamais gardé en cache par le navigateur ni par Vercel.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
         ],
       },
     ];

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LienInstallation } from "@/components/application/installation";
 import { ArrowRight, Menu, MessageCircle, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { siteConfig } from "@/config/site";
@@ -256,6 +257,7 @@ export function PiedDePage() {
             <Logo />
           </span>
           <p className="max-w-xs text-sm text-white/70">Le détecteur d’écarts des stations-service : index, cuves et caisse, chaque soir.</p>
+          <LienInstallation className="w-fit rounded-xl bg-ambre px-3 py-2 text-sm font-semibold text-marque hover:bg-ambre/90" />
         </div>
         {COLONNES_PIED.map((c) => (
           <div key={c.titre}>
