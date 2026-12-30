@@ -1,5 +1,6 @@
 "use client";
 
+import { BoutonInstallation } from "@/components/application/installation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, CloudOff, LogOut, RefreshCw, UserRoundCog, Wifi } from "lucide-react";
@@ -30,6 +31,7 @@ export function EcranSaisie() {
         </Link>
         <div className="flex items-center gap-2">
           <EtatReseau t={t} />
+          <BoutonInstallation />
           {t.donnees && <Deconnexion enLigne={t.enLigne} />}
         </div>
       </header>

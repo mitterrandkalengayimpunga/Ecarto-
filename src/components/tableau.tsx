@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2, KeyRound, LogOut, type LucideIcon } from "lucide-react";
 import { seDeconnecter } from "@/app/actions/auth";
 import { Logo } from "@/components/logo";
+import { BoutonInstallation } from "@/components/application/installation";
 import { instant } from "@/lib/admin/abonnement";
 import { siteConfig } from "@/config/site";
 
@@ -38,6 +39,7 @@ export function EnTete({
             <p className="truncate text-sm font-medium text-slate-900">{nom}</p>
             {role && <p className="truncate text-xs text-slate-500">{role}</p>}
           </div>
+          <BoutonInstallation />
           <Link
             href="/mot-de-passe"
             className="grid size-9 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-white hover:text-slate-900"

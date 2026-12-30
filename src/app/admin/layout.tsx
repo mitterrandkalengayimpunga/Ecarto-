@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Inbox, LogOut, Search } from "lucide-react";
 import { seDeconnecter } from "@/app/actions/auth";
+import { BoutonInstallation } from "@/components/application/installation";
 import { Logo } from "@/components/logo";
 import { NavBas, NavLaterale } from "@/components/admin/nav";
 import { emailAdmin, exigerAdmin } from "@/lib/admin/porte";
@@ -80,7 +81,8 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
         {/* Ordinateur : barre du haut avec la date et la recherche. */}
         <header className="sticky top-0 z-30 hidden h-16 items-center gap-6 border-b border-slate-200/80 bg-white/85 px-8 backdrop-blur lg:flex">
           <p className="shrink-0 text-sm text-slate-500 first-letter:uppercase">{date}</p>
-          <Recherche className="ml-auto w-full max-w-sm" />
+          <BoutonInstallation className="ml-auto" />
+          <Recherche className="w-full max-w-sm" />
         </header>
 
         {/* Téléphone : logo, demandes, déconnexion. */}
@@ -90,6 +92,7 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
             <Pastille />
           </div>
           <div className="flex items-center gap-1">
+            <BoutonInstallation />
             <Link
               href="/administration"
               className="relative grid size-10 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"
