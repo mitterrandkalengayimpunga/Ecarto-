@@ -66,7 +66,7 @@ export async function chargerDepuisServeur(userId: string): Promise<DonneesTerra
   const [releves, encaissements] = await Promise.all([
     supabase
       .from("releves_index")
-      .select("id, client_uuid, service_id, pistolet_id, index_debut, index_fin, photo_debut, photo_fin")
+      .select("id, client_uuid, service_id, pistolet_id, index_debut, index_fin, photo_debut, photo_fin, remise_zero")
       .in("service_id", idsServices.length ? idsServices : [aucun]),
     supabase.from("encaissements").select("id, client_uuid, service_id, moyen, montant").in("service_id", idsServices.length ? idsServices : [aucun]),
   ]);

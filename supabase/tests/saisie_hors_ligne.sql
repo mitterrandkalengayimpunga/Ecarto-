@@ -156,6 +156,56 @@ select test.egal((select ecart_caisse from public.ecarts_postes where poste_id =
 select test.egal((select ecart_cuve from public.ecarts_postes where poste_id = '90000000-0000-0000-0000-000000000001'),
   0.00::numeric, 'écart de cuve nul (10 000 + 1 000 − 10 900 = 100 L)');
 
+-- ---- Passage à zéro du compteur (poste du soir) ----------------------------
+-- Le pompiste envoie l'index de début, le chef signale le passage à zéro
+-- (renvoyé deux fois), puis le pompiste envoie un index de fin plus petit.
+select test.en_tant_que('chef_s1');
+insert into public.postes (id, client_uuid, entreprise_id, station_id, date_poste, periode)
+values ('90000000-0000-0000-0000-000000000002', '90000000-0000-0000-0000-000000000002',
+        'a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', '2026-12-20', 'soir')
+on conflict (client_uuid) do nothing;
+insert into public.affectations (entreprise_id, station_id, poste_id, pistolet_id, vendeur_id)
+values ('a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001',
+        '90000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000005');
+
+select test.en_tant_que('vendeur1');
+insert into public.services_vendeur (id, client_uuid, entreprise_id, station_id, poste_id, vendeur_id)
+values ('93000000-0000-0000-0000-000000000002', '93000000-0000-0000-0000-000000000002',
+        'a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001',
+        '90000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000005');
+insert into public.releves_index (id, client_uuid, entreprise_id, station_id, service_id, pistolet_id, index_debut, photo_debut)
+values ('94000000-0000-0000-0000-000000000002', '94000000-0000-0000-0000-000000000002',
+        'a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001',
+        '93000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000001', 999990, 'd.jpg');
+select test.refuse($$update public.releves_index set index_fin = 10, photo_fin = 'f.jpg'
+  where id = '94000000-0000-0000-0000-000000000002'$$, 'fin plus petite que le début sans signal du chef');
+select test.refuse($$update public.releves_index set remise_zero = true
+  where id = '94000000-0000-0000-0000-000000000002'$$, 'le pompiste ne signale pas lui-même le passage à zéro');
+
+select test.en_tant_que('chef_s1');
+select test.egal(test.lignes($$update public.releves_index set remise_zero = true
+  where id = '94000000-0000-0000-0000-000000000002'$$), 1::bigint, 'chef : passage à zéro signalé');
+select test.egal(test.lignes($$update public.releves_index set remise_zero = true
+  where id = '94000000-0000-0000-0000-000000000002'$$), 1::bigint, 'chef : signal renvoyé, sans erreur');
+
+-- Un « upsert » serait refusé : la base contrôle la ligne proposée (sans le
+-- signal) avant de voir le conflit. D'où, dans synchro.ts, la mise à jour
+-- d'abord quand le relevé existe.
+select test.en_tant_que('vendeur1');
+select test.refuse($$insert into public.releves_index (id, client_uuid, entreprise_id, station_id, service_id, pistolet_id,
+                                  index_debut, photo_debut, index_fin, photo_fin)
+values ('94000000-0000-0000-0000-000000000002', '94000000-0000-0000-0000-000000000002',
+        'a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001',
+        '93000000-0000-0000-0000-000000000002', 'f0000000-0000-0000-0000-000000000001', 999990, 'd.jpg', 10, 'f.jpg')
+on conflict (client_uuid) do update set index_fin = excluded.index_fin$$, 'upsert d''un index de fin après passage à zéro');
+-- Mise à jour de l'état complet (sans remise_zero, qui reste), renvoyée deux fois.
+select test.egal(test.lignes($$update public.releves_index set index_debut = 999990, photo_debut = 'd.jpg', index_fin = 10, photo_fin = 'f.jpg'
+  where client_uuid = '94000000-0000-0000-0000-000000000002'$$), 1::bigint, 'pompiste : index de fin après passage à zéro');
+select test.egal(test.lignes($$update public.releves_index set index_debut = 999990, photo_debut = 'd.jpg', index_fin = 10, photo_fin = 'f.jpg'
+  where client_uuid = '94000000-0000-0000-0000-000000000002'$$), 1::bigint, 'pompiste : renvoi sans erreur');
+select test.egal((select litres from public.litres_releves where releve_id = '94000000-0000-0000-0000-000000000002'),
+  19.99::numeric, 'passage à zéro : (999 999,99 − 999 990) + 10 = 19,99 L');
+
 reset role;
 \echo 'saisie_hors_ligne.sql : tous les cas passent.'
 rollback;

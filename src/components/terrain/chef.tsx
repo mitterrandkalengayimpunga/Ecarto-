@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Lock, Plus, Truck } from "lucide-react";
+import { Lock, Plus, RotateCcw, Truck } from "lucide-react";
 import { boutonPrincipal, boutonSecondaire, champ } from "@/components/styles";
-import { affecter, ajouterLivraison, aujourdhui, cloturer, ouvrirPoste, saisirJauge } from "@/lib/terrain/actions";
+import { affecter, ajouterLivraison, aujourdhui, cloturer, ouvrirPoste, saisirJauge, signalerRemiseZero } from "@/lib/terrain/actions";
 import { litresDuBareme, resumeService } from "@/lib/terrain/calculs";
 import { NOMS_PERIODES, NOMS_PRODUITS } from "@/lib/terrain/libelles";
 import type { CuveTerrain, DonneesTerrain, PosteTerrain } from "@/lib/terrain/modele";
@@ -184,7 +184,8 @@ function PosteChef({ d, poste }: { d: DonneesTerrain; poste: PosteTerrain }) {
               const s = services.find((x) => x.vendeur_id === v);
               const r = s ? resumeService(d, s.id, poste.date_poste) : null;
               return (
-                <li key={v} className="flex items-center justify-between gap-3 py-2.5">
+                <li key={v} className="flex flex-col gap-2 py-2.5">
+                  <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-slate-950">{vendeur?.nom_complet ?? "Pompiste"}</p>
                     {r && (
@@ -202,6 +203,8 @@ function PosteChef({ d, poste }: { d: DonneesTerrain; poste: PosteTerrain }) {
                   ) : (
                     <Pastille ton="vert">caisse juste</Pastille>
                   )}
+                  </div>
+                  {s && s.statut === "en_cours" && <PassagesAZero d={d} serviceId={s.id} />}
                 </li>
               );
             })}
@@ -325,5 +328,43 @@ function Livraisons({ d, poste }: { d: DonneesTerrain; poste: PosteTerrain }) {
         {erreur && <p className="text-xs font-medium text-ecart">{erreur}</p>}
       </form>
     </Bloc>
+  );
+}
+
+// Compteur repassé à zéro pendant le service : seul le chef de site le
+// signale (règle de la base). Le pompiste peut ensuite saisir un index de
+// fin plus petit que celui du début.
+function PassagesAZero({ d, serviceId }: { d: DonneesTerrain; serviceId: string }) {
+  const releves = d.releves.filter((r) => r.service_id === serviceId);
+  if (releves.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {releves.map((r) => {
+        const p = d.pistolets.find((x) => x.id === r.pistolet_id);
+        if (!p) return null;
+        if (r.remise_zero) {
+          return (
+            <li key={r.id}>
+              <Pastille ton="ambre">{p.numero} : passage à zéro signalé</Pastille>
+            </li>
+          );
+        }
+        if (!p.index_max) return null;
+        return (
+          <li key={r.id}>
+            <button
+              type="button"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              onClick={async () => {
+                if (confirm(`Le compteur du pistolet ${p.numero} est-il repassé à zéro pendant ce service ?`)) await signalerRemiseZero(d, r.id);
+              }}
+            >
+              <RotateCcw size={13} strokeWidth={1.75} aria-hidden />
+              {p.numero} : compteur repassé à zéro ?
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

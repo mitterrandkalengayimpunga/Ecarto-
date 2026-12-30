@@ -11,7 +11,7 @@ export type AffectationTerrain = Pick<Tables<"affectations">, "poste_id" | "pist
 export type ServiceTerrain = Pick<Tables<"services_vendeur">, "id" | "poste_id" | "vendeur_id" | "statut">;
 export type ReleveTerrain = Pick<
   Tables<"releves_index">,
-  "id" | "client_uuid" | "service_id" | "pistolet_id" | "index_debut" | "index_fin" | "photo_debut" | "photo_fin"
+  "id" | "client_uuid" | "service_id" | "pistolet_id" | "index_debut" | "index_fin" | "photo_debut" | "photo_fin" | "remise_zero"
 >;
 export type EncaissementTerrain = Pick<Tables<"encaissements">, "id" | "client_uuid" | "service_id" | "moyen" | "montant">;
 export type JaugeTerrain = Pick<Tables<"jauges">, "id" | "client_uuid" | "poste_id" | "cuve_id" | "moment" | "mesure_cm" | "litres">;
@@ -63,6 +63,7 @@ export type Operation =
     }
   | { type: "encaissement"; ligne: Base & { id: string; client_uuid: string; service_id: string; moyen: Tables<"encaissements">["moyen"]; montant: number; saisi_le: string } }
   | { type: "remise"; ligne: { service_id: string } }
+  | { type: "remise_zero"; ligne: { releve_id: string } }
   | { type: "jauge"; ligne: Base & { id: string; client_uuid: string; poste_id: string; cuve_id: string; moment: Tables<"jauges">["moment"]; mesure_cm: number; saisi_le: string } }
   | { type: "livraison"; ligne: Base & { id: string; client_uuid: string; poste_id: string; cuve_id: string; litres: number; numero_bon: string; saisi_le: string } }
   | { type: "cloture"; ligne: { poste_id: string } };

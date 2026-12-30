@@ -36,7 +36,7 @@ export default async function PageConnexion({ searchParams }: PageProps<"/connex
         </Link>
       </nav>
       {pompiste ? (
-        <FormulairePompiste entreprise={codeEntreprise} />
+        <FormulairePompiste entreprise={codeEntreprise} suite={typeof suite === "string" ? suite : ""} />
       ) : (
         <FormulaireConnexion suite={typeof suite === "string" ? suite : ""} />
       )}

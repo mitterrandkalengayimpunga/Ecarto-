@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CloudOff, LogOut, RefreshCw, Wifi } from "lucide-react";
+import { AlertTriangle, CloudOff, LogOut, RefreshCw, UserRoundCog, Wifi } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { boutonPrincipal, boutonSecondaire } from "@/components/styles";
-import { seDeconnecter } from "@/app/actions/auth";
+import { changerDePompiste, seDeconnecter } from "@/app/actions/auth";
 import { abandonner, demarrer, oublierCopie, synchroniser, useTerrain, type EtatTerrain } from "@/lib/terrain/magasin";
 import { LIBELLES_TERRAIN } from "@/lib/terrain/libelles";
 import { SaisieChef } from "./chef";
@@ -48,6 +48,13 @@ export function EcranSaisie() {
         </div>
       )}
 
+      {t.donnees?.membre.role === "vendeur" && <ChangerDePompiste enLigne={t.enLigne} />}
+      {t.autresComptes > 0 && (
+        <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
+          {t.autresComptes === 1 ? "1 saisie d’un autre pompiste attend" : `${t.autresComptes} saisies d’un autre pompiste attendent`} sur ce téléphone : il doit
+          s’y reconnecter avec du réseau pour les envoyer.
+        </p>
+      )}
       <FileAttente t={t} />
       <Contenu t={t} />
     </main>
@@ -131,6 +138,27 @@ function Deconnexion({ enLigne }: { enLigne: boolean }) {
       }}
     >
       <LogOut size={17} strokeWidth={1.75} aria-hidden />
+    </button>
+  );
+}
+
+/** Téléphone partagé : le pompiste suivant se connecte en deux touches. */
+function ChangerDePompiste({ enLigne }: { enLigne: boolean }) {
+  const [envoi, setEnvoi] = useState(false);
+  return (
+    <button
+      type="button"
+      disabled={!enLigne || envoi}
+      className={`${boutonSecondaire} w-full`}
+      onClick={async () => {
+        if (!confirm("Passer la main au pompiste suivant ? Vos saisies restent gardées sur le téléphone.")) return;
+        setEnvoi(true);
+        await oublierCopie();
+        await changerDePompiste();
+      }}
+    >
+      <UserRoundCog size={15} strokeWidth={1.75} aria-hidden />
+      {enLigne ? "Changer de pompiste" : "Changer de pompiste (avec du réseau)"}
     </button>
   );
 }

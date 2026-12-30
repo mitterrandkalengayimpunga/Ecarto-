@@ -60,6 +60,8 @@ export async function enregistrerIndex(
     photo_debut: moment === "debut" ? (chemin ?? existant?.photo_debut ?? null) : (existant?.photo_debut ?? null),
     photo_fin: moment === "fin" ? (chemin ?? existant?.photo_fin ?? null) : (existant?.photo_fin ?? null),
   };
+  // Le signal de passage à zéro appartient au chef : jamais envoyé par le pompiste.
+  const remiseZero = existant?.remise_zero ?? false;
   saisies.push({
     libelle: `Index de ${moment === "debut" ? "début" : "fin"} · ${numero}`,
     operation: { type: "releve", ligne: { ...base(d), ...releve, saisi_le: maintenant() }, photos },
@@ -67,7 +69,7 @@ export async function enregistrerIndex(
 
   await agir(saisies, (copie) => {
     if (nouveauService) copie.services.push(service);
-    copie.releves = copie.releves.filter((r) => r.id !== id).concat(releve);
+    copie.releves = copie.releves.filter((r) => r.id !== id).concat({ ...releve, remise_zero: remiseZero });
   });
 }
 
@@ -98,6 +100,16 @@ export async function rendreCaisse(serviceId: string) {
 }
 
 // ----------------------------------------------------------- chef de site
+
+/** Le compteur d'un pistolet est repassé à zéro pendant le service (chef de site seulement). */
+export async function signalerRemiseZero(d: DonneesTerrain, releveId: string) {
+  const releve = d.releves.find((r) => r.id === releveId);
+  const numero = d.pistolets.find((p) => p.id === releve?.pistolet_id)?.numero ?? "";
+  await agir([{ libelle: `Passage à zéro · ${numero}`, operation: { type: "remise_zero", ligne: { releve_id: releveId } } }], (copie) => {
+    const r = copie.releves.find((x) => x.id === releveId);
+    if (r) r.remise_zero = true;
+  });
+}
 
 export async function ouvrirPoste(d: DonneesTerrain, date: string, periode: PeriodePoste) {
   const id = uuid();

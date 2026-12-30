@@ -9,7 +9,7 @@ const CLE = "ecarto.code-entreprise";
 
 // Formulaire du pompiste : le code entreprise vient du lien (?entreprise=)
 // ou du téléphone (gardé après la première connexion).
-export function FormulairePompiste({ entreprise }: { entreprise: string }) {
+export function FormulairePompiste({ entreprise, suite = "" }: { entreprise: string; suite?: string }) {
   const [etat, action, enCours] = useActionState<EtatConnexion, FormData>(seConnecterPompiste, {});
   const champCode = useRef<HTMLInputElement>(null);
 
@@ -26,6 +26,7 @@ export function FormulairePompiste({ entreprise }: { entreprise: string }) {
       onSubmit={() => localStorage.setItem(CLE, (champCode.current?.value ?? "").trim().toUpperCase())}
       className="flex flex-col gap-4"
     >
+      {suite === "/saisie" && <input type="hidden" name="suite" value="/saisie" />}
       <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
         Code entreprise
         <input

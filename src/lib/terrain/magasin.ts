@@ -20,6 +20,8 @@ export type EtatTerrain = {
   sessionExpiree: boolean;
   dernierEnvoi: string | null;
   erreur: string | null;
+  // Saisies d'un AUTRE compte gardées sur ce téléphone (téléphone partagé).
+  autresComptes: number;
 };
 
 const INITIAL: EtatTerrain = {
@@ -32,6 +34,7 @@ const INITIAL: EtatTerrain = {
   sessionExpiree: false,
   dernierEnvoi: null,
   erreur: null,
+  autresComptes: 0,
 };
 
 let etat = INITIAL;
@@ -67,8 +70,12 @@ export async function demarrer() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") void synchroniser();
   });
+  // Toutes les 30 s : envoi de ce qui attend ; sinon, mise à jour de la
+  // copie locale (nouvelle affectation, passage à zéro signalé…).
   minuterie ??= setInterval(() => {
+    if (document.visibilityState !== "visible") return;
     if (etat.file.some((o) => !o.refusee)) void synchroniser();
+    else void rafraichir();
   }, 30_000);
 
   // La session est lue sur le téléphone (cookie), sans réseau.
@@ -78,8 +85,8 @@ export async function demarrer() {
     changer({ statut: "deconnecte" });
     return;
   }
-  const [donnees, file] = await Promise.all([idb.lireDonnees(userId), idb.lireOperations(userId)]);
-  changer({ userId, donnees: donnees ?? null, file, statut: donnees ? "pret" : "chargement" });
+  const [donnees, file, autresComptes] = await Promise.all([idb.lireDonnees(userId), idb.lireOperations(userId), idb.compterAutres(userId)]);
+  changer({ userId, donnees: donnees ?? null, file, autresComptes, statut: donnees ? "pret" : "chargement" });
   await synchroniser();
   if (!etat.donnees && etat.statut === "chargement") changer({ statut: "sans_copie" });
 }

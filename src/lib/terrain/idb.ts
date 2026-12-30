@@ -50,6 +50,11 @@ export async function lireOperations(userId: string): Promise<OperationEnFile[]>
   const toutes = (await attendre((await magasin("operations", "readonly")).getAll())) as OperationEnFile[];
   return toutes.filter((o) => o.userId === userId).sort((a, b) => (a.cle ?? 0) - (b.cle ?? 0));
 }
+/** Nombre de saisies en attente d'autres comptes (téléphone partagé). */
+export async function compterAutres(userId: string): Promise<number> {
+  const toutes = (await attendre((await magasin("operations", "readonly")).getAll())) as OperationEnFile[];
+  return toutes.filter((o) => o.userId !== userId).length;
+}
 export async function ajouterOperation(op: OperationEnFile): Promise<number> {
   return Number(await attendre((await magasin("operations", "readwrite")).add(op)));
 }

@@ -77,7 +77,7 @@ function CartePistolet({ d, posteId, pistoletId }: { d: DonneesTerrain; posteId:
   const cuve = d.cuves.find((c) => c.id === pistolet.cuve_id);
   const service = d.services.find((s) => s.poste_id === posteId && s.vendeur_id === d.membre.id);
   const releve = service ? d.releves.find((r) => r.service_id === service.id && r.pistolet_id === pistoletId) : undefined;
-  const vendus = releve ? litresReleve(releve.index_debut, releve.index_fin, pistolet.index_max) : null;
+  const vendus = releve ? litresReleve(releve.index_debut, releve.index_fin, pistolet.index_max, releve.remise_zero) : null;
 
   return (
     <Bloc
@@ -98,7 +98,8 @@ function CartePistolet({ d, posteId, pistoletId }: { d: DonneesTerrain; posteId:
             titre="Index de fin"
             valeur={releve.index_fin}
             photo={releve.photo_fin}
-            minimum={releve.index_debut}
+            minimum={releve.remise_zero ? undefined : releve.index_debut}
+            note={releve.remise_zero ? "Passage à zéro du compteur signalé par le chef de site." : undefined}
             onEnregistrer={(v, ph) => enregistrerIndex(d, posteId, pistoletId, "fin", v, ph)}
           />
         )}
@@ -113,6 +114,7 @@ function SaisieIndex({
   photo,
   suggestion,
   minimum,
+  note,
   onEnregistrer,
 }: {
   titre: string;
@@ -120,10 +122,11 @@ function SaisieIndex({
   photo: string | null;
   suggestion?: number;
   minimum?: number;
+  note?: string;
   onEnregistrer: (v: number, photo: Blob | null) => Promise<void>;
 }) {
   const [modif, setModif] = useState(valeur === null);
-  const [texte, setTexte] = useState(valeur !== null ? String(valeur) : suggestion ? String(suggestion) : "");
+  const [texte, setTexte] = useState((valeur ?? suggestion ?? "").toString().replace(".", ","));
   const [nouvellePhoto, setNouvellePhoto] = useState<Blob | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -151,7 +154,9 @@ function SaisieIndex({
         const v = lireNombre(texte);
         if (v === null) return setErreur("Écrivez l’index affiché sur la pompe.");
         if (minimum !== undefined && v < minimum)
-          return setErreur("L’index de fin est plus petit que celui du début. Si le compteur est repassé à zéro, prévenez le chef de site.");
+          return setErreur(
+            "L’index de fin est plus petit que celui du début. Si le compteur est repassé à zéro, demandez au chef de site de le signaler, puis recommencez avec du réseau.",
+          );
         if (!nouvellePhoto && !photo) return setErreur("Prenez la photo du compteur.");
         setErreur(null);
         setEnvoi(true);
@@ -179,6 +184,7 @@ function SaisieIndex({
           {envoi ? "Enregistrement…" : "Enregistrer"}
         </button>
       </div>
+      {note && <p className="text-xs font-medium text-amber-700">{note}</p>}
       {photo && !nouvellePhoto && <p className="text-xs text-slate-500">La photo déjà prise est gardée si vous n’en reprenez pas.</p>}
       {erreur && (
         <p role="alert" className="text-[13px] font-medium text-ecart">

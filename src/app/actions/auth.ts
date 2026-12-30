@@ -97,7 +97,15 @@ export async function seConnecterPompiste(
   if (error) return { erreur: "Matricule ou code incorrect." };
   await admin.rpc("noter_connexion", { p_identifiant: identifiant, p_reussie: true });
 
-  redirect("/mon-service");
+  // Changement de pompiste depuis la saisie : retour direct à la saisie.
+  redirect(formData.get("suite") === "/saisie" ? "/saisie" : "/mon-service");
+}
+
+// Téléphone partagé : le pompiste suivant se connecte et revient à la saisie.
+export async function changerDePompiste() {
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/connexion?mode=pompiste&suite=/saisie");
 }
 
 export async function seDeconnecter() {

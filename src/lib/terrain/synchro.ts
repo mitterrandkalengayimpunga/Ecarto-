@@ -61,8 +61,18 @@ export async function envoyerOperation(op: OperationEnFile): Promise<Issue> {
         const dejaLa = err && (String(err.statusCode) === "409" || /exists|duplicate/i.test(err.message ?? ""));
         if (err && !dejaLa) return classer(err);
       }
-      const r = await supabase.from("releves_index").upsert(op.ligne, { onConflict: "client_uuid" });
-      const issue = classer(r.error, r.status);
+      // D'abord une mise à jour du relevé s'il existe déjà : un « upsert »
+      // ferait contrôler par la base la ligne proposée AVANT de voir qu'elle
+      // existe, et refuserait un index de fin plus petit même quand le chef
+      // a signalé le passage à zéro sur la ligne existante.
+      const l = op.ligne;
+      const champs = { index_debut: l.index_debut, photo_debut: l.photo_debut, index_fin: l.index_fin, photo_fin: l.photo_fin, saisi_le: l.saisi_le };
+      const maj = await supabase.from("releves_index").update(champs, { count: "exact" }).eq("client_uuid", l.client_uuid);
+      let issue = classer(maj.error, maj.status);
+      if (issue === "envoyee" && !maj.count) {
+        const r = await supabase.from("releves_index").upsert(op.ligne, { onConflict: "client_uuid" });
+        issue = classer(r.error, r.status);
+      }
       if (issue === "envoyee") for (const chemin of op.photos) await retirerPhoto(chemin);
       return issue;
     }
@@ -82,6 +92,15 @@ export async function envoyerOperation(op: OperationEnFile): Promise<Issue> {
       const v = await supabase.from("services_vendeur").select("statut").eq("id", op.ligne.service_id).maybeSingle();
       if (v.error) return classer(v.error, v.status);
       return v.data?.statut === "caisse_rendue" ? "envoyee" : { refus: "Le service est introuvable : la caisse n’a pas pu être rendue." };
+    }
+    case "remise_zero": {
+      // Le chef de site ne modifie qu'une chose sur un relevé : ce signal.
+      const r = await supabase
+        .from("releves_index")
+        .update({ remise_zero: true }, { count: "exact" })
+        .eq("id", op.ligne.releve_id);
+      if (r.error) return classer(r.error, r.status);
+      return r.count ? "envoyee" : { refus: "Le relevé est introuvable : le passage à zéro n’a pas pu être signalé." };
     }
     case "jauge": {
       const r = await supabase.from("jauges").upsert({ ...op.ligne, litres: 0 }, { onConflict: "client_uuid" });

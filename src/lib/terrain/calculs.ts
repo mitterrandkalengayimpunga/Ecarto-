@@ -27,10 +27,10 @@ export function prixDuJour(prix: PrixTerrain[], produit: string, date: string): 
 }
 
 /** Litres vendus sur un relevé (gère le passage à zéro du compteur). */
-export function litresReleve(debut: number, fin: number | null, indexMax: number | null): number | null {
+export function litresReleve(debut: number, fin: number | null, indexMax: number | null, remiseZero = false): number | null {
   if (fin === null) return null;
-  if (fin >= debut) return Math.round((fin - debut) * 100) / 100;
-  return indexMax ? Math.round((indexMax - debut + fin) * 100) / 100 : null;
+  if (remiseZero) return indexMax ? Math.round((indexMax - debut + fin) * 100) / 100 : null;
+  return fin >= debut ? Math.round((fin - debut) * 100) / 100 : null;
 }
 
 /** Résumé d'un service : litres, montant attendu, déclaré, écart. */
@@ -41,7 +41,7 @@ export function resumeService(d: DonneesTerrain, serviceId: string, datePoste: s
   for (const r of d.releves.filter((x) => x.service_id === serviceId)) {
     const pistolet = d.pistolets.find((p) => p.id === r.pistolet_id);
     const cuve = d.cuves.find((c) => c.id === pistolet?.cuve_id);
-    const l = litresReleve(r.index_debut, r.index_fin, pistolet?.index_max ?? null);
+    const l = litresReleve(r.index_debut, r.index_fin, pistolet?.index_max ?? null, r.remise_zero);
     if (l === null) continue;
     litres += l;
     const prix = cuve ? prixDuJour(d.prix, cuve.produit, datePoste) : null;
